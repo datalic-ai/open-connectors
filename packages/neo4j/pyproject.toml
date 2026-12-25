@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "datalic-neo4j"
-version = "0.1.0"
+version = "0.1.1"
 description = "Datalic Neo4j — graph database connector with Cypher, explain, indexes, and constraints"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.11"

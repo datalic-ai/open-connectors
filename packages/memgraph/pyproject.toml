@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "datalic-memgraph"
-version = "0.1.0"
+version = "0.1.1"
 description = "Datalic Memgraph — official Memgraph connector, a thin package over the shared datalic-neo4j (Bolt / Cypher) driver"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.11"
