@@ -1,0 +1,18 @@
+"""Datalic DuckDB — embedded-analytics connector.
+
+Used for uploaded-file data sources (each upload becomes a table in the
+configured DuckDB), and for any local-SQL workflow that needs
+columnar/analytic performance without a database server.
+"""
+
+__version__ = "0.1.0"
+
+from datalic_duckdb.connector import DuckDBConnector
+from datalic_duckdb.capabilities import CAPABILITIES
+# Wire-compatible MotherDuck key (thin subclass; wrapper package
+# datalic-motherduck owns its entry point).
+
+__all__ = [
+    "DuckDBConnector",
+    "CAPABILITIES",
+]

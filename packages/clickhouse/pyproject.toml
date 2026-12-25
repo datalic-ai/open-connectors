@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-clickhouse"
+version = "0.1.0"
+description = "Datalic ClickHouse — analytics database connector with system tables and EXPLAIN PIPELINE"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0", "clickhouse-driver>=0.2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+clickhouse = "datalic_clickhouse:ClickHouseConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_clickhouse*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

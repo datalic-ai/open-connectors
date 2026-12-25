@@ -1,0 +1,33 @@
+name: test
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {python: ["3.11", "3.13"]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install $(printf -- '-e %s ' packages/*) pytest pytest-asyncio
+      - run: |
+          failed=0
+          for p in packages/*; do echo "== $p"; pytest -q "$p/tests" || failed=1; done
+          exit $failed
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install $(printf -- '-e %s ' packages/*) pytest pytest-asyncio
+      - run: docker compose up -d
+      - run: python tests/live/seed.py
+      - run: pytest -q tests/live
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --tail 30
