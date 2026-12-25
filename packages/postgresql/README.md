@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_postgresql import PostgreSQLConnector
 
-
 async def main():
     db = PostgreSQLConnector({
         "host": "127.0.0.1", "port": 25432, "database": "shop", "user": "demo", "password": "demo-only",
@@ -27,7 +26,6 @@ async def main():
         print([(c.name, c.data_type) for c in schema.columns])
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

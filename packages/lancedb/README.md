@@ -18,9 +18,15 @@ await db.disconnect()
 
 Registered as: `lancedb`.
 
-## Settings
+## Connection config
 
-The settings the code reads: `metric`, `uri`, `vector_column`.
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `uri` | str | — | Local directory, `s3://bucket/path`, `gs://…`, `az://…`, or `db://<project>` for LanceDB Cloud. |
+| `api_key` / `region` / `host_override` | str | — | LanceDB Cloud credentials and endpoint. |
+| `storage_options` | dict | — | Object-store credentials / settings passed to LanceDB. |
+| `vector_column` | str | — | Column `vector_search` uses when a table has several vector columns. |
+| `metric` | str | table default | `l2`, `cosine`, `dot` or `hamming` for `vector_search`. |
 
 ## Licence
 

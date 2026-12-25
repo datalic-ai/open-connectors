@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_mysql import MySQLConnector
 
-
 async def main():
     db = MySQLConnector({
         "host": "127.0.0.1", "port": 23306, "database": "shop", "user": "demo", "password": "demo-only",
@@ -27,7 +26,6 @@ async def main():
         print([(c.name, c.data_type) for c in schema.columns])
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

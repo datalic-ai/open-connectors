@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_redis import RedisConnector
 
-
 async def main():
     db = RedisConnector({"host": "127.0.0.1", "port": 26379})
     await db.connect()
@@ -23,7 +22,6 @@ async def main():
         print(result.rows)
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

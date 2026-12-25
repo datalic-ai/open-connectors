@@ -18,9 +18,18 @@ await db.disconnect()
 
 Registered as: `teradata`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `database`, `encrypt_data`, `host`, `password`, `port`, `schema`, `user`, `username`.
+| Field | Required | Default | Notes |
+|---|---|---|---|
+| `host` | yes | `localhost` |  |
+| `port` | no | `1025` |  |
+| `username` / `user` | yes |  |  |
+| `password` | yes |  |  |
+| `database` | no | the user name | default database (Teradata's schema) |
+| `logmech` | no |  | `TD2` / `LDAP` / `KRB5` / `JWT` ... |
+| `encrypt_data` | no | `true` |  |
+| `sslmode` | no |  | `DISABLE` / `ALLOW` / `PREFER` / `REQUIRE` / `VERIFY-CA` / `VERIFY-FULL` |
 
 ## Licence
 

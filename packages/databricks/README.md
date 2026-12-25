@@ -82,6 +82,28 @@ result = await conn.execute_scoped(
 )
 ```
 
+## Read-only principal (required)
+
+Datalic refuses anything but a single read before a query leaves the
+connector (a parser-based read-only guard). That guard is one layer; this
+engine has no per-query "read only" switch the connector can turn on, so the
+second layer must be the credential itself. **Connect with a principal that
+can only read.** If the guard ever misses a write, the database refuses it.
+
+Use a service principal (or a dedicated user) whose `access_token` reads only.
+With Unity Catalog:
+
+```sql
+GRANT USE CATALOG ON CATALOG <catalog> TO `datalic-reader`;
+GRANT USE SCHEMA  ON SCHEMA  <catalog>.<schema> TO `datalic-reader`;
+GRANT SELECT      ON SCHEMA  <catalog>.<schema> TO `datalic-reader`;
+```
+
+Give the principal `CAN USE` (not `CAN MANAGE`) on the SQL warehouse. Do not
+grant `MODIFY`, `CREATE TABLE`, `CREATE SCHEMA`, `ALL PRIVILEGES` or
+ownership of any object, and do not add the principal to workspace admins.
+On a legacy Hive metastore, grant `USAGE` + `SELECT` on the database the same way.
+
 ## Licence
 
 Apache-2.0

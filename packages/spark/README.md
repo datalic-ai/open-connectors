@@ -20,7 +20,6 @@ await db.disconnect()
 
 Registered as: `spark`.
 
-
 ## Licence
 
 Apache-2.0

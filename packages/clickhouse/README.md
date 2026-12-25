@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_clickhouse import ClickHouseConnector
 
-
 async def main():
     db = ClickHouseConnector({
         "host": "127.0.0.1", "port": 29000, "database": "shop", "user": "demo", "password": "demo-only",
@@ -27,7 +26,6 @@ async def main():
         print([(c.name, c.data_type) for c in schema.columns])
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

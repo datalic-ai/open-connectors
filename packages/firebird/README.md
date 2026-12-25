@@ -18,9 +18,18 @@ await db.disconnect()
 
 Registered as: `firebird`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `charset`, `client_library`, `database`, `host`, `password`, `port`, `role`, `user`, `username`.
+| Field | Required | Default | Notes |
+|---|---|---|---|
+| `host` | no |  | empty = local / embedded |
+| `port` | no | `3050` |  |
+| `database` | yes |  | path or alias on the server |
+| `username` / `user` | yes |  |  |
+| `password` | yes |  |  |
+| `role` | no |  | SQL role to connect with |
+| `charset` | no | `UTF8` |  |
+| `client_library` | no |  | path to `libfbclient` if it is not on the loader path |
 
 ## Licence
 

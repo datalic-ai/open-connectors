@@ -18,9 +18,18 @@ await db.disconnect()
 
 Registered as: `druid`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `context`, `host`, `password`, `port`, `schema`, `scheme`, `timeout_seconds`, `user`, `username`, `verify_ssl`.
+| Field | Required | Default | Meaning |
+|---|---|---|---|
+| `host` | yes | `localhost` | Router (recommended) or broker host |
+| `port` | no | `8888` | Router port; a broker is usually `8082` |
+| `scheme` | no | `http` | `http` or `https` |
+| `user` / `password` | no | — | Basic-auth credentials (druid-basic-security extension) |
+| `verify_ssl` | no | `true` | Verify the TLS certificate |
+| `schema` | no | `druid` | Default schema (`druid` holds datasources; also `lookup`, `view`, `sys`, `INFORMATION_SCHEMA`) |
+| `timeout_seconds` | no | `120` | Druid query-context `timeout` per request |
+| `context` | no | `{}` | Extra Druid query-context keys sent with every query |
 
 ## Licence
 

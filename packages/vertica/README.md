@@ -18,9 +18,20 @@ await db.disconnect()
 
 Registered as: `vertica`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `connect_timeout`, `database`, `host`, `password`, `port`, `schema`, `search_path`, `tlsmode`, `user`, `username`, `workload`.
+| Field | Required | Default | Notes |
+|---|---|---|---|
+| `host` | yes | `localhost` |  |
+| `port` | no | `5433` |  |
+| `database` | yes |  |  |
+| `username` / `user` | yes |  |  |
+| `password` | yes |  |  |
+| `schema` | no | `public` | default schema |
+| `search_path` | no |  | comma-separated schemas set on the session |
+| `tlsmode` | no |  | `disable` / `require` / `verify-ca` / `verify-full` |
+| `workload` | no |  | workload name for routing |
+| `connect_timeout` | no | `10` | seconds |
 
 ## Licence
 

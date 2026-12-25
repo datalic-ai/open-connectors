@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_mongodb import MongoDBConnector
 
-
 async def main():
     db = MongoDBConnector({"uri": "mongodb://127.0.0.1:27018", "database": "shop"})
     await db.connect()
@@ -27,7 +26,6 @@ async def main():
         print(totals.rows)
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

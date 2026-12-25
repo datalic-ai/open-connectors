@@ -18,9 +18,28 @@ await db.disconnect()
 
 Registered as: `couchdb`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `analyze_max_docs`, `database`, `databases`, `host`, `password`, `port`, `sample_size`, `server_name`, `ssl`, `timeout`, `url`, `user`, `username`, `verify_ssl`.
+| Key | Type | Default | Required | Secret | Meaning |
+|---|---|---|---|---|---|
+| `url` | str | — | one of url/host | no | Base URL, e.g. `https://couch.example.com:6984` |
+| `host` | str | `localhost` | — | no | Used when `url` is absent |
+| `port` | int | `5984` | — | no | Used when `url` is absent |
+| `ssl` | bool | `false` | — | no | `https` when building from host/port |
+| `username` | str | — | no | no | Basic-auth user |
+| `password` | str | — | no | **yes** | Basic-auth password |
+| `database` | str | — | no | no | Default database when a request omits `"database"` |
+| `databases` | list[str] | — | no | no | Databases to expose. Required for non-admin users: CouchDB 3 restricts `/_all_dbs` to server admins |
+| `verify_ssl` | bool \| str | `true` | no | no | TLS verification, or a CA-bundle path |
+| `timeout` | float | `30` | no | no | Seconds per HTTP call |
+| `sample_size` | int | `100` | no | no | Documents sampled by `describe_table` |
+| `analyze_max_docs` | int | `10000` | no | no | Cap on documents read by `analyze_column` |
+
+## Limitations
+
+- No `count_query`: Mango cannot count, and a count view would have to be saved.
+- `sample()` returns the first documents in `_id` order (no random sampling).
+- No editable grid, write-back or vector search (read-only connector).
 
 ## Licence
 

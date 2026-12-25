@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_sqlite import SQLiteConnector
 
-
 async def main():
     db = SQLiteConnector({"path": "shop.db"})
     await db.connect()
@@ -25,7 +24,6 @@ async def main():
         print([(c.name, c.data_type) for c in schema.columns])
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

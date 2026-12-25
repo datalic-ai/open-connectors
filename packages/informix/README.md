@@ -18,9 +18,19 @@ await db.disconnect()
 
 Registered as: `informix`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `database`, `host`, `page_size`, `password`, `port`, `schema`, `ssl`, `ssl_server_certificate`, `user`, `username`.
+| Field | Required | Default | Notes |
+|---|---|---|---|
+| `host` | yes | `localhost` |  |
+| `port` | no | `9089` | the DRDA listener, not the SQLI port 9088 |
+| `database` | yes |  | database name |
+| `username` / `user` | yes |  |  |
+| `password` | yes |  |  |
+| `schema` | no | the user name | owner whose tables are listed by default |
+| `ssl` | no | `false` | `SECURITY=SSL` |
+| `ssl_server_certificate` | no |  | CA certificate path |
+| `page_size` | no | `2048` | page size used to turn `npused` into bytes |
 
 ## Licence
 

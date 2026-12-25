@@ -18,9 +18,23 @@ await db.disconnect()
 
 Registered as: `neptune`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `aws_access_key_id`, `aws_region`, `aws_secret_access_key`, `aws_session_token`, `endpoint`, `host`, `iam_auth`, `language`, `port`, `region`, `sample_size`, `ssl`, `timeout_seconds`, `url`, `use_ssl`, `verify_ssl`.
+| Key | Type | Default | Required | Secret | Meaning |
+|---|---|---|---|---|---|
+| `endpoint` | str | — | one of endpoint/host | no | `https://<cluster>.cluster-xxx.<region>.neptune.amazonaws.com:8182` (use the **reader** endpoint) |
+| `host` | str | `localhost` | no | no | Used when `endpoint` is absent |
+| `port` | int | `8182` | no | no | Used when `endpoint` is absent |
+| `use_ssl` | bool | `true` | no | no | Used when `endpoint` is absent |
+| `language` | `opencypher` \| `gremlin` | `opencypher` | no | no | Default for string payloads and for catalog/profile queries |
+| `iam_auth` | bool | `false` | no | no | SigV4-sign requests (service `neptune-db`); needs extra `iam` (botocore) |
+| `region` | str | — | with `iam_auth` | no | AWS region |
+| `aws_access_key_id` | str | default credential chain | no | yes | Explicit credentials (else env / profile / instance role) |
+| `aws_secret_access_key` | str | default credential chain | no | yes | Secret for `aws_access_key_id` |
+| `aws_session_token` | str | — | no | yes | Session token for temporary credentials |
+| `verify_ssl` | bool | `true` | no | no | |
+| `timeout_seconds` | float | `30` | no | no | |
+| `sample_size` | int | `100` | no | no | Elements sampled by `describe_table` |
 
 ## Licence
 

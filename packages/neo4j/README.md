@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_neo4j import Neo4jConnector
 
-
 async def main():
     db = Neo4jConnector({"uri": "bolt://127.0.0.1:27687", "user": "neo4j", "password": "demo-only"})
     await db.connect()
@@ -23,7 +22,6 @@ async def main():
         print(result.rows)
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

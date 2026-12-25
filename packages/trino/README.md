@@ -91,6 +91,35 @@ the coordinator applies the policy below every query shape, including
 shapes query-level scoping refuses (recursive CTEs, qualified
 references).
 
+## Read-only principal (required)
+
+Datalic refuses anything but a single read before a query leaves the
+connector (a parser-based read-only guard). That guard is one layer; this
+engine has no per-query "read only" switch the connector can turn on, so the
+second layer must be the credential itself. **Connect with a principal that
+can only read.** If the guard ever misses a write, the database refuses it.
+
+Trino delegates writes to each catalog's connector, so restrict the Datalic
+`user` in Trino's access control. With file-based access control
+(`etc/rules.json`):
+
+```json
+{
+  "catalogs": [
+    {"user": "datalic_reader", "catalog": "<catalog>", "allow": "read-only"}
+  ],
+  "tables": [
+    {"user": "datalic_reader", "privileges": ["SELECT"]}
+  ]
+}
+```
+
+With Ranger / OPA / a custom system access control, grant the same: `SELECT`
+only, no `INSERT` / `DELETE` / `UPDATE` / `CREATE` / `DROP` / procedure
+execution. Also make the credentials Trino uses for each underlying catalog
+read-only where the source supports it — a catalog configured with a writable
+source account is writable from any Trino user the rules let through.
+
 ## Licence
 
 Apache-2.0

@@ -18,9 +18,22 @@ await db.disconnect()
 
 Registered as: `db2`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `current_schema`, `database`, `host`, `password`, `port`, `schema`, `ssl`, `ssl_server_certificate`, `user`, `username`.
+| Field | Required | Default | Notes |
+|---|---|---|---|
+| `host` | yes | `localhost` | |
+| `port` | no | `50000` | |
+| `database` | yes | | Db2 database name (Db2 connects per database) |
+| `username` / `user` | yes | | |
+| `password` | yes | | |
+| `schema` | no | the user name, upper-cased | default schema for unqualified table names |
+| `current_schema` | no | | sets `CURRENTSCHEMA` on the connection |
+| `ssl` | no | `false` | `SECURITY=SSL` |
+| `ssl_server_certificate` | no | | path to the server's CA certificate |
+
+`;`, `{` and `}` are refused in every connection field (they would inject
+extra connection-string keywords).
 
 ## Licence
 

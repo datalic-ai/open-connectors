@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_duckdb import DuckDBConnector
 
-
 async def main():
     db = DuckDBConnector({"path": "shop.duckdb", "schema": "main", "read_only": True})
     await db.connect()
@@ -25,7 +24,6 @@ async def main():
         print([(c.name, c.data_type) for c in schema.columns])
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

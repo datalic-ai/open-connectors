@@ -18,9 +18,16 @@ await db.disconnect()
 
 Registered as: `turbopuffer`.
 
-## Settings
+## Connection config
 
-The settings the code reads: `api_key`, `base_url`, `namespace_prefix`, `namespaces`, `region`, `timeout`.
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `api_key` | str | — | turbopuffer API key (see below). |
+| `region` | str | `gcp-us-central1` | Region; the base URL is `https://<region>.turbopuffer.com`. |
+| `base_url` | str | — | Override the base URL entirely. |
+| `namespaces` | list[str] | — | Namespaces to expose (skips listing). |
+| `namespace_prefix` | str | — | Only list namespaces with this prefix. |
+| `timeout` | int (s) | `60` | Request timeout. |
 
 ## Licence
 

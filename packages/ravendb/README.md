@@ -18,9 +18,27 @@ await db.disconnect()
 
 Registered as: `ravendb`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `analyze_max_docs`, `ca_path`, `certificate_path`, `database`, `host`, `key_path`, `port`, `sample_size`, `timeout`, `url`, `verify_ssl`.
+| Key | Type | Default | Required | Secret | Meaning |
+|---|---|---|---|---|---|
+| `url` | str | — | one of url/host | no | Node URL, e.g. `https://a.example.ravendb.cloud` |
+| `host` | str | `localhost` | — | no | Used when `url` is absent |
+| `port` | int | `8080` | — | no | Used when `url` is absent |
+| `database` | str | — | **yes** | no | Database to read |
+| `certificate_path` | str | — | for secured servers | **yes** (file) | Client certificate (PEM) |
+| `key_path` | str | — | if the key is separate | **yes** (file) | Private key (PEM) |
+| `ca_path` | str | — | no | no | CA bundle to verify the server |
+| `verify_ssl` | bool | `true` | no | no | TLS verification when no `ca_path` |
+| `timeout` | float | `30` | no | no | Seconds per HTTP call |
+| `sample_size` | int | `100` | no | no | Documents sampled by `describe_table` |
+| `analyze_max_docs` | int | `10000` | no | no | Cap for filtered `analyze_column` scans |
+
+## Limitations
+
+- JavaScript projections and `declare function` are refused even though
+  RavenDB runs them read-only — the guard does not vouch for JavaScript.
+- No explain, index listing, editable grid, write-back or vector search.
 
 ## Licence
 

@@ -18,9 +18,19 @@ await db.disconnect()
 
 Registered as: `exasol`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `compression`, `database`, `encryption`, `host`, `password`, `port`, `schema`, `user`, `username`, `websocket_sslopt`.
+| Field | Required | Default | Notes |
+|---|---|---|---|
+| `host` | yes | `localhost` |  |
+| `port` | no | `8563` |  |
+| `username` / `user` | yes |  |  |
+| `password` | yes |  |  |
+| `schema` | no | the user name, upper-cased | default schema |
+| `database` | no | `EXASOL` | display name only (one database per cluster) |
+| `encryption` | no | `true` | TLS |
+| `websocket_sslopt` | no |  | passed to `pyexasol` (e.g. certificate checks) |
+| `compression` | no | `false` |  |
 
 ## Licence
 

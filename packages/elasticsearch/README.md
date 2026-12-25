@@ -12,7 +12,6 @@ import asyncio
 
 from datalic_elasticsearch import ElasticsearchConnector
 
-
 async def main():
     db = ElasticsearchConnector({"host": "127.0.0.1", "port": 29200, "scheme": "http"})
     await db.connect()
@@ -23,7 +22,6 @@ async def main():
         print(found.row_count)
     finally:
         await db.disconnect()
-
 
 asyncio.run(main())
 ```

@@ -18,9 +18,18 @@ await db.disconnect()
 
 Registered as: `saphana`.
 
-## Settings
+## Connection fields
 
-The settings the code reads: `database_name`, `encrypt`, `host`, `password`, `port`, `schema`, `ssl_validate_certificate`, `user`, `username`.
+| Field | Required | Default | Notes |
+|---|---|---|---|
+| `host` | yes | `localhost` |  |
+| `port` | no | `30015` | SQL port of the tenant (HANA Cloud: `443`) |
+| `username` / `user` | yes |  |  |
+| `password` | yes |  |  |
+| `database_name` | no |  | tenant name when connecting through the system DB port |
+| `schema` | no | the user name, upper-cased | default schema (`currentSchema`) |
+| `encrypt` | no | `true` | TLS |
+| `ssl_validate_certificate` | no | `true` |  |
 
 ## Licence
 

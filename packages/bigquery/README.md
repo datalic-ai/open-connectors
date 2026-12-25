@@ -18,10 +18,6 @@ await db.disconnect()
 
 Registered as: `bigquery`.
 
-## Settings
-
-The settings the code reads: `access_token`, `credentials_json`, `credentials_path`, `dataset`, `location`, `max_bytes_billed`, `project`.
-
 ## Changing data
 
 These run only when you call or set them. They do not ask first:
@@ -29,6 +25,21 @@ These run only when you call or set them. They do not ask first:
 - `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
 - `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
 - `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
+
+## Connection fields
+
+| Key | Type | Default | Required | Secret | Meaning |
+|-----|------|---------|----------|--------|---------|
+| `project` | str | from credentials / ADC | yes | no | GCP project id that runs (and pays for) the queries |
+| `dataset` | str | unset | no | no | default dataset; unset lists every dataset of the project |
+| `location` | str | `US` | no | no | job location (`US`, `EU` or a region) |
+| `credentials_json` | dict | unset | | **yes** | service-account key JSON (give it `roles/bigquery.dataViewer` + `jobUser`) |
+| `credentials_path` | str | unset | | no | path to a service-account key file |
+| `access_token` | str | unset | | **yes** | user OAuth access token ("Sign in with Google", scope `bigquery` or `cloud-platform`); expires in ~1 h, the host refreshes it |
+| `max_bytes_billed` | int | unset | no | no | refuse a query that would bill more bytes than this |
+
+Credentials are tried in that order; with none, Application Default
+Credentials are used.
 
 ## Policy-Scoped Execution
 
