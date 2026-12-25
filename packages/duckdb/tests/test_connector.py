@@ -4,6 +4,10 @@ import asyncio
 
 from datalic_duckdb import (
     DuckDBConnector,
+    describe_table,
+    drop_table,
+    ensure_schema,
+    ingest_csv,
 )
 
 
@@ -17,7 +21,7 @@ def _prime(path: str, schema: str = "user_data"):
 
     db = duckdb.connect(path)
     try:
-        db.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
+        ensure_schema(db, schema)
         db.execute(
             f'CREATE OR REPLACE TABLE "{schema}".sales '
             "(product VARCHAR, qty INTEGER, price DOUBLE)"
@@ -125,6 +129,37 @@ def test_describe_table_normalizes_types(tmp_path):
         assert col.native_type
         assert col.data_type
     _run(c.disconnect())
+
+
+def test_ingest_csv_via_helper(tmp_path):
+    path = str(tmp_path / "t.duckdb")
+    csv = tmp_path / "in.csv"
+    csv.write_text("a,b\n1,hi\n2,hello\n3,world\n")
+
+    import duckdb
+    db = duckdb.connect(path)
+    try:
+        ensure_schema(db, "user_data")
+        ingest_csv(db, "user_data", "strings", str(csv))
+        info = describe_table(db, "user_data", "strings")
+        assert info["row_count"] == 3
+        assert {c["name"] for c in info["columns"]} == {"a", "b"}
+    finally:
+        db.close()
+
+
+def test_drop_table_is_idempotent(tmp_path):
+    path = str(tmp_path / "t.duckdb")
+    _prime(path)
+
+    import duckdb
+    db = duckdb.connect(path)
+    try:
+        drop_table(db, "user_data", "sales")
+        drop_table(db, "user_data", "sales")  # second time: no-op, no error
+        drop_table(db, "user_data", "does_not_exist")  # also no-op
+    finally:
+        db.close()
 
 
 def test_unqualified_table_resolves_via_search_path(tmp_path):

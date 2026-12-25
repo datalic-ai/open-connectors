@@ -36,6 +36,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_db2.authoring import AUTHORING_GUIDANCE
 from datalic_db2.read_guard import (
     Db2Statement,
     enforce_db2_read_only,
@@ -127,6 +128,8 @@ class Db2Connector(BaseSQLColumnStatsMixin):
     """IBM Db2 for Linux, UNIX and Windows — read-only by construction."""
 
     database_type = "db2"
+    # Query-writing note for the model (datalic_db_core.authoring_guidance).
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

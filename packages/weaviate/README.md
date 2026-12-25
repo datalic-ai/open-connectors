@@ -2,7 +2,7 @@
 
 Vector, keyword (BM25), and hybrid search over Weaviate collections.
 
-**It only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
+**`execute` only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
 rights: that is the protection that does not depend on this code.
 
 ## Use
@@ -20,7 +20,7 @@ Registered as: `weaviate`.
 
 ## Settings
 
-The settings the code reads: `api_key`, `cluster_url`, `grpc_host`, `grpc_port`, `grpc_secure`, `headers`, `host`, `http_host`, `http_port`, `http_secure`, `port`, `skip_init_checks`, `url`.
+The settings the code reads: `allow_writes`, `api_key`, `cluster_url`, `grpc_host`, `grpc_port`, `grpc_secure`, `headers`, `host`, `http_host`, `http_port`, `http_secure`, `port`, `skip_init_checks`, `url`.
 
 ## Licence
 

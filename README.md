@@ -1,8 +1,10 @@
 # Datalic open connectors
 
-Python connectors for 96 databases, warehouses, search engines and file stores that **only read**. They share one
-interface, and they check every query before it is sent. Made for reports, notebooks and AI agents: anything that should
-see the data but never change it.
+Python connectors for 96 databases, warehouses, search engines and file stores. They share one
+interface, and they check every query before it is sent, so a query that writes is refused. Changes are separate methods
+that you call on purpose. Made for reports, notebooks and AI agents.
+
+This is the connector code that the [Datalic](https://datalic.ai) app itself runs on.
 
 **SQL databases:** [PostgreSQL](packages/postgresql) ✓ · [MySQL](packages/mysql) ✓ · [MariaDB](packages/mariadb) ✓ · [SQLite](packages/sqlite) ✓ · [Microsoft SQL Server](packages/sqlserver) · [Oracle](packages/oracle) · [IBM Db2](packages/db2) · [Informix](packages/informix) · [Firebird](packages/firebird) · [SAP HANA](packages/saphana) · [Supabase](packages/supabase) · [Neon](packages/neon) · [Google AlloyDB](packages/alloydb) · [Amazon Aurora PostgreSQL](packages/aurora-postgres) · [Amazon Aurora MySQL](packages/aurora-mysql) · [CockroachDB](packages/cockroachdb) · [YugabyteDB](packages/yugabytedb) · [TiDB](packages/tidb) · [SingleStore](packages/singlestore) · [PlanetScale](packages/planetscale) · [Google Spanner](packages/spanner)
 
@@ -19,7 +21,7 @@ see the data but never change it.
 **Time series and streams:** [TimescaleDB](packages/timescaledb) · [InfluxDB](packages/influxdb) · [QuestDB](packages/questdb) · [TDengine](packages/tdengine) · [Amazon Timestream](packages/timestream) · [Prometheus](packages/prometheus) · [VictoriaMetrics](packages/victoriametrics) · [kdb+](packages/kdb) · [ksqlDB](packages/ksqldb)
 
 **How well each one is tested:** the ten marked ✓ run against real servers in this repository's tests, including attempts
-to write. The others have unit tests here; try them with your own database before you rely on them.
+to write through a query. The others have unit tests here; try them with your own database before you rely on them.
 
 ## Install
 
@@ -60,15 +62,28 @@ asyncio.run(main())
 Every connector has `connect`, `disconnect`, `test_connection`, `list_tables`, `describe_table`, `execute`,
 `count_query` and `analyze_column`. Each package's README lists its settings.
 
-## What "only reads" means
+## What is refused
+
+`execute` is for reading:
 
 - SQL is parsed, not searched for words. `WITH x AS (DELETE …) SELECT …`, two statements in one, and functions with side
   effects such as `pg_terminate_backend` are refused. So is anything that cannot be parsed.
 - Databases that do not speak SQL are checked by rules of their own.
-- There is no setting that turns this off.
+- **DuckDB files are opened for writing unless you set `read_only` to `True`.** SQLite, Redis, Chroma and Milvus only
+  read by default, and have a setting that allows writes.
 
-It is a second lock, not the only one. **Connect with a database user that has read-only rights.** If you find a query
-that gets through, please tell us: see [SECURITY.md](SECURITY.md).
+It is a second lock, not the only one. **Connect with a database user that has read-only rights** unless you mean to
+write. If you find a query that gets through, please tell us: see [SECURITY.md](SECURITY.md).
+
+## Changing data
+
+Some connectors can also change data, through methods of their own. Nothing calls them for you, and they do not ask
+first. Each package's README says which it has:
+
+- **One row:** `preview_row_edit` shows the statement, `apply_row_edit` runs it.
+- **A table:** `write_new`, `write_replace` and `write_in_place`. The last two keep a backup.
+- **Cleaning:** `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` work on a copy, then swap it in.
+- **Running queries:** `kill_query` stops one.
 
 Many connectors also have access policies: allowed tables, hidden or masked columns, and row filters, through
 `execute_scoped`.
@@ -78,11 +93,11 @@ Many connectors also have access policies: allowed tables, hidden or masked colu
 ```bash
 pip install $(printf -- '-e %s ' packages/*) pytest pytest-asyncio gcsfs 'pyiceberg[sql-sqlite]'
 for p in packages/*; do pytest "$p/tests"; done   # no database needed
-pytest tests/test_every_connector.py               # every type refuses writes
+pytest tests/test_every_connector.py               # a query that writes is refused, for every type
 
 docker compose up -d
 python tests/live/seed.py
-pytest tests/live                                  # real databases, including attempts to write
+pytest tests/live                                  # real databases, including queries that write
 ```
 
 ## Licence

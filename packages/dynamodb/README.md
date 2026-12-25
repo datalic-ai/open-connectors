@@ -2,7 +2,7 @@
 
 Amazon DynamoDB connector with scan, query, and PartiQL support.
 
-**It only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
+**`execute` only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
 rights: that is the protection that does not depend on this code.
 
 ## Use
@@ -21,6 +21,13 @@ Registered as: `dynamodb`.
 ## Settings
 
 The settings the code reads: `access_key`, `aws_access_key_id`, `aws_secret_access_key`, `endpoint_url`, `region`, `secret_key`.
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
 
 ## Access-policy enforcement (partition-key tenancy)
 

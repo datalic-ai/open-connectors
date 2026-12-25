@@ -2,7 +2,7 @@
 
 Reads MariaDB. A thin package over `datalic-mysql`: installing it registers the `mariadb` key and exports `MariaDBConnector`.
 
-**It only reads.** Same rules as `datalic-mysql`. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads.** Same rules as `datalic-mysql`. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example

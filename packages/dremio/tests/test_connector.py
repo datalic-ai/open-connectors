@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from datalic_db_core.read_only import ReadOnlyViolationError
 
-from datalic_dremio import DremioConnector, DremioQueryError, QueryResult
+from datalic_dremio import CAPABILITIES, DremioConnector, DremioQueryError, QueryResult
 from datalic_dremio.connector import FlightTransport, quote_path, split_path
 
 
@@ -246,6 +246,11 @@ async def test_introspect_scope(conn, fake):
     fake.on("SCHEMATA", ["s"], [("Samples",), ("sys",), ("INFORMATION_SCHEMA",)])
     assert (await conn.introspect_scope())["databases"] == [
         {"name": "Samples", "schema_count": 0, "table_count": 0}]
+
+
+def test_capabilities_and_authoring_hook():
+    assert CAPABILITIES.write is False and CAPABILITIES.explain is True
+    assert "EXTERNAL_QUERY" in DremioConnector.authoring_guidance
 
 
 def test_entry_point_registered():

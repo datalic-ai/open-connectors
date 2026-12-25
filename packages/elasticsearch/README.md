@@ -2,7 +2,7 @@
 
 Reads Elasticsearch: searches and aggregations in Query DSL, indexes and their fields, column statistics, vector and hybrid search.
 
-**It only reads.** Only the search and mapping APIs are called. A query must name its index; system indexes and `*` are refused. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads.** Only the search and mapping APIs are called. A query must name its index; system indexes and `*` are refused. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -40,6 +40,14 @@ the example uses.
 | `api_key` | Used instead of a password |
 | `cloud_id` | For Elastic Cloud |
 | `verify_certs`, `timeout` | Connection details |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Access policies (governed reads)
 

@@ -28,6 +28,7 @@ from datalic_db_core import (
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
 from datalic_teradata import CAPABILITIES, TeradataConnector
+from datalic_teradata.authoring import AUTHORING_GUIDANCE
 from datalic_teradata.connector import _type_name
 
 from .fakes import FakeSession
@@ -238,3 +239,11 @@ class TestAnalyzeColumn:
         assert s.calls == []
 
 
+class TestAuthoring:
+    def test_connector_exposes_guidance(self):
+        assert TeradataConnector.authoring_guidance == AUTHORING_GUIDANCE
+
+    def test_guidance_is_brain_not_cage(self):
+        for token in ("QoQ", "MoM", "YoY", "EMEA", "APAC", "revenue", "customer",
+                      "region", "§", "per doc", "bug-"):
+            assert token not in AUTHORING_GUIDANCE

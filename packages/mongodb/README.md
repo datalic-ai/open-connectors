@@ -2,7 +2,7 @@
 
 Reads MongoDB with `motor`: finds, aggregations, collections and their fields, indexes, running operations, column statistics and vector search. It also has a class for Amazon DocumentDB.
 
-**It only reads.** Pipeline stages that write (`$out`, `$merge`) and server-side JavaScript are refused, at any depth. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads.** Pipeline stages that write (`$out`, `$merge`) and server-side JavaScript are refused, at any depth. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -44,6 +44,14 @@ the example uses.
 | `database` | Database to read |
 | `sample_size` | Documents read to work out a collection's fields |
 | `tls`, `tls_ca_file` | TLS settings |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Amazon DocumentDB
 

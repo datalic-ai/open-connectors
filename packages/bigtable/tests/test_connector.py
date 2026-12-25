@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from datalic_bigtable import BigtableConnector, BigtableWriteRefused
+from datalic_bigtable import AUTHORING_GUIDANCE, BigtableConnector, BigtableWriteRefused
 from datalic_bigtable.connector import prefix_end, row_dict
 from datalic_bigtable.profile import decode_bytes, profile_values
 from datalic_bigtable.read_guard import ReadRequest
@@ -59,6 +59,13 @@ def conn() -> BigtableConnector:
 def test_config_requires_project_and_instance() -> None:
     with pytest.raises(ValueError):
         BigtableConnector({"project": "p"})
+
+
+def test_entry_point_key_and_guidance() -> None:
+    assert BigtableConnector.database_type == "bigtable"
+    assert BigtableConnector.authoring_guidance == AUTHORING_GUIDANCE
+    for banned in ("QoQ", "YoY", "EMEA", "customers", "orders"):
+        assert banned not in AUTHORING_GUIDANCE
 
 
 async def test_list_tables(conn) -> None:

@@ -31,6 +31,7 @@ from typing import Any
 from datalic_aerospike.read_guard import validate_read as _read_only_guard
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse, normalize_type
 
+from datalic_aerospike.authoring import AUTHORING_GUIDANCE
 from datalic_aerospike.profile import profile_values
 from datalic_aerospike.read_guard import AerospikeWriteRefused, ReadRequest, validate_read
 
@@ -210,6 +211,7 @@ class AerospikeConnector:
     #: This dialect's read guard: query text is checked with it before it reaches the connection.
     read_only_guard = staticmethod(_read_only_guard)
     OBJECT_REF_LEVELS = 2  # namespace.set
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any], client: Any = None) -> None:
         self.config = dict(config)

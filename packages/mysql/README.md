@@ -2,7 +2,7 @@
 
 Reads MySQL with `aiomysql`: queries, tables and columns, indexes, query plans, running queries and column statistics. The package also has classes for databases that speak the MySQL protocol, such as MariaDB, TiDB, StarRocks and Doris.
 
-**It only reads.** The statement is parsed and refused unless it is a single read. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads.** The statement is parsed and refused unless it is a single read. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -43,6 +43,14 @@ the example uses.
 | `charset` | Connection character set |
 | `ssl`, `ssl_ca` | TLS settings |
 | `min_pool_size`, `max_pool_size` | Connection pool |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Policy-Scoped Execution
 

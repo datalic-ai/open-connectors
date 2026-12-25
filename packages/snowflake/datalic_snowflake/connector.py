@@ -37,8 +37,12 @@ from datalic_db_core.read_only import (
     is_destructive_sql,
 )
 
+from datalic_snowflake.writeback import SnowflakeWriteMixin
 
 from datalic_snowflake.access_policy import SnowflakeAccessPolicyMixin
+from datalic_snowflake.prep import SnowflakePrepMixin
+from datalic_snowflake.prep_native import SnowflakePrepNativeMixin
+from datalic_snowflake.rowwrite import SnowflakeRowWriteMixin
 from datalic_snowflake.vector_search import SnowflakeVectorSearchMixin
 from datalic_snowflake.hybrid_search import SnowflakeHybridSearchMixin
 from datalic_snowflake.objects import (
@@ -88,10 +92,14 @@ def _run_sync(fn, *args, **kwargs):
 
 
 class SnowflakeConnector(
+    SnowflakeWriteMixin,
+    SnowflakeRowWriteMixin,
     SnowflakeAccessPolicyMixin,
     SnowflakeObjectListMixin,
     SnowflakeObjectDDLMixin,
     SnowflakeObjectSearchMixin,
+    SnowflakePrepMixin,
+    SnowflakePrepNativeMixin,
     BaseSQLColumnStatsMixin,
     BaseSQLCohortMixin,
     SnowflakeVectorSearchMixin,

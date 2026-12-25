@@ -29,6 +29,7 @@ from datalic_db_core import ColumnInfo, DatabaseStats, QueryResponse, SchemaResp
 from datalic_db_core import normalize_type
 
 from datalic_turbopuffer.aggregations import aggregate_rows, columns_of, document_rows
+from datalic_turbopuffer.authoring import AUTHORING_GUIDANCE
 from datalic_turbopuffer.filters import compile_filter
 from datalic_turbopuffer.read_guard import check_endpoint, check_namespace, validate_query
 
@@ -59,8 +60,10 @@ class TurbopufferConnector:
     """Read-only turbopuffer connector: ordered / BM25 / ANN queries and aggregates."""
 
     database_type = "turbopuffer"
-    #: This dialect's read guard: query text is checked with it before it reaches the connection.
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is a bare namespace name — no database, no schema.
     OBJECT_REF_LEVELS = 1
 

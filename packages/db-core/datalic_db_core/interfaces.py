@@ -19,7 +19,10 @@ from datalic_db_core.models import (
     DatabaseStats,
     ExplainResult,
     IndexInfo,
+    KILL_MODE_TERMINATE,
     LockInfo,
+    RowEdit,
+    RowWritePreview,
     QueryResponse,
     RunningQuery,
     SchemaResponse,
@@ -261,6 +264,28 @@ class SupportsLocks(Protocol):
 
 
 @runtime_checkable
+class SupportsKillQuery(Protocol):
+    """Connector can stop a running session by its backend/session id.
+
+    Powers the Monitor "Kill" action. Two modes (:data:`KILL_MODES`):
+    ``cancel`` aborts the session's current statement but keeps the connection
+    open; ``terminate`` kills the whole backend. A driver maps these to its
+    dialect (Postgres ``pg_cancel_backend`` / ``pg_terminate_backend``). This is
+    destructive — the engine endpoint gates it on the connection's access mode,
+    and a read-only connection refuses it.
+    """
+
+    async def kill_query(self, pid: str, mode: str = KILL_MODE_TERMINATE) -> bool:
+        """Stop the session identified by ``pid``; return ``True`` on success.
+
+        ``mode`` is one of :data:`KILL_MODES`. An unknown mode is a programming
+        error the driver rejects (``ValueError``) rather than silently
+        defaulting.
+        """
+        ...
+
+
+@runtime_checkable
 class SupportsSample(Protocol):
     """Connector supports random data sampling."""
 
@@ -330,6 +355,28 @@ class SupportsRowRead(Protocol):
         not a cross-dialect caller. ``order_dir`` is
         ``"asc"`` or ``"desc"``.
         """
+        ...
+
+
+@runtime_checkable
+class SupportsRowWrite(Protocol):
+    """Connector can apply a single-row edit (update / insert / delete) by PK.
+
+    Powers the editable grid. Two phases keep the user in control: ``preview``
+    returns the exact parameterized statement (and bound params) that *would*
+    run, for a confirm step; ``apply`` runs it inside a transaction and returns
+    the affected-row count. The driver composes the dialect SQL and quoting and must refuse an update/delete whose :attr:`RowEdit.pk` is
+    empty (never an unfiltered write). Access-mode/scoping is enforced by the
+    caller (the engine endpoint gates on the connection's access_mode); a
+    driver that can't write simply doesn't implement this protocol.
+    """
+
+    async def preview_row_edit(self, edit: RowEdit) -> RowWritePreview:
+        """Return the parameterized statement the edit would run (no execution)."""
+        ...
+
+    async def apply_row_edit(self, edit: RowEdit) -> int:
+        """Apply the edit in a transaction; return the number of rows affected."""
         ...
 
 

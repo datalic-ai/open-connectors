@@ -66,6 +66,16 @@ _PATHLIKE_TABLE = re.compile(
     re.IGNORECASE,
 )
 
+MOTHERDUCK_AUTHORING_GUIDANCE = (
+    "Write ONE DuckDB SQL SELECT statement (MotherDuck runs DuckDB SQL). Quote "
+    "identifiers with double quotes; reference tables as \"<schema>\".\"<table>\" "
+    "in the connected database. DuckDB extras are available: GROUP BY ALL, "
+    "QUALIFY, date_trunc('<unit>', <col>), approx_count_distinct, quantile_cont, "
+    "list / struct types. Always end with LIMIT <n>. Read-only: DML/DDL, ATTACH, "
+    "COPY, file and URL readers (read_csv, read_parquet, FROM '<path>') and "
+    "query() are refused."
+)
+
 
 def enforce_motherduck_read_only(sql: str) -> ReadOnlyStatement:
     """Refuse ``sql`` unless it is one read-only statement safe on MotherDuck.
@@ -107,6 +117,7 @@ class MotherDuckConnector(DuckDBConnector):
     """
 
     database_type = "motherduck"
+    authoring_guidance = MOTHERDUCK_AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any]) -> None:
         cfg = dict(config or {})

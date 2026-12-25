@@ -16,6 +16,7 @@ from typing import Any, Dict, Mapping
 from elasticsearch import AsyncElasticsearch
 
 from datalic_elasticsearch.aggregations import aggregation_rows, aggregations_truncated, columns_of
+from datalic_elasticsearch.authoring import AUTHORING_GUIDANCE
 from datalic_db_core import (
     ColumnInfo,
     ColumnRole,
@@ -35,10 +36,13 @@ from datalic_db_core.read_only import (
 )
 
 from datalic_elasticsearch.access_control import _walk_for_painless_mutations
+from datalic_elasticsearch.writeback import ElasticsearchWriteMixin
 
 from datalic_elasticsearch.access_policy import ElasticsearchAccessPolicyMixin
+from datalic_elasticsearch.prep import ElasticsearchPrepMixin
 from datalic_elasticsearch.vector_search import ElasticsearchVectorSearchMixin
 from datalic_elasticsearch.hybrid_search import ElasticsearchHybridSearchMixin
+from datalic_elasticsearch.rowwrite import ElasticsearchRowWriteMixin
 from datalic_elasticsearch.objects import (
     ElasticsearchObjectDDLMixin,
     ElasticsearchObjectListMixin,
@@ -50,6 +54,9 @@ logger = logging.getLogger(__name__)
 
 
 class ElasticsearchConnector(
+    ElasticsearchWriteMixin,
+    ElasticsearchRowWriteMixin,
+    ElasticsearchPrepMixin,
     ElasticsearchObjectListMixin,
     ElasticsearchObjectDDLMixin,
     ElasticsearchObjectSearchMixin,
@@ -60,6 +67,9 @@ class ElasticsearchConnector(
     """Full-featured Elasticsearch connector with search, aggregations, and cluster management."""
 
     database_type = "elasticsearch"
+    # Query-writing note db-core hands the query author for this dialect
+    # (datalic_db_core.authoring_guidance); the text is this connector's.
+    authoring_guidance = AUTHORING_GUIDANCE
     # An Elasticsearch object is a single index name — no database, no schema.
     # The access policy keys a grant on the object name alone (dropping both
     # the database and schema levels from the key, though the grant's database

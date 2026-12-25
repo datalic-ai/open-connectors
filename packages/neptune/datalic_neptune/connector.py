@@ -43,6 +43,7 @@ from datalic_db_core import (
     normalize_type,
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
+from datalic_neptune.authoring import AUTHORING_GUIDANCE
 from datalic_neptune.graphson import decode_graphson
 from datalic_neptune.read_guard import (
     cypher_top_level_tail,
@@ -69,8 +70,10 @@ class NeptuneConnector:
     """Read-only Amazon Neptune connector (openCypher + Gremlin)."""
 
     database_type = "neptune"
-    #: This dialect's read guard; query text is checked with it before it reaches the connection.
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     # A Neptune object is <cluster>.<label>: no schema level beyond node/edge.
     OBJECT_REF_LEVELS = 2
 

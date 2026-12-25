@@ -37,8 +37,12 @@ from datalic_db_core.read_only import (
     is_destructive_sql,
 )
 
+from datalic_sqlserver.writeback import SqlServerWriteMixin
+from datalic_sqlserver.rowwrite import SqlserverRowWriteMixin
 
 from datalic_sqlserver.access_policy import SqlServerAccessPolicyMixin
+from datalic_sqlserver.prep import SqlServerPrepMixin
+from datalic_sqlserver.prep_native import SqlServerPrepNativeMixin
 from datalic_sqlserver.objects import (
     SqlServerObjectListMixin,
     SqlServerObjectDDLMixin,
@@ -58,6 +62,10 @@ _SESSION_CONTEXT_KEY_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
 
 class SQLServerConnector(
+    SqlServerWriteMixin,
+    SqlserverRowWriteMixin,
+    SqlServerPrepMixin,
+    SqlServerPrepNativeMixin,
     BaseSQLColumnStatsMixin,
     BaseSQLCohortMixin,
     SqlServerObjectListMixin,

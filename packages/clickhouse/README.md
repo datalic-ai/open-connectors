@@ -2,7 +2,7 @@
 
 Reads ClickHouse with `clickhouse-driver`: queries, tables and columns, query plans, running and slow queries, and column statistics.
 
-**It only reads.** The statement is parsed and refused unless it is a single read, and ClickHouse is told to run it as read-only. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads.** The statement is parsed and refused unless it is a single read, and ClickHouse is told to run it as read-only. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -40,6 +40,14 @@ the example uses.
 | Setting | Meaning |
 |---|---|
 | `host`, `port`, `database`, `user`, `password` | Where and how to connect (native protocol, port 9000) |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Policy-Scoped Execution
 

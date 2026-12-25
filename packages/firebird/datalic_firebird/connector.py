@@ -39,6 +39,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_firebird.authoring import AUTHORING_GUIDANCE
 from datalic_firebird.read_guard import (
     FirebirdStatement,
     enforce_firebird_read_only,
@@ -133,6 +134,8 @@ class FirebirdConnector(BaseSQLColumnStatsMixin):
     """Firebird 3+ — read-only by construction."""
 
     database_type = "firebird"
+    # Query-writing note for the model (datalic_db_core.authoring_guidance).
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

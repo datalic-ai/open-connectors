@@ -25,6 +25,7 @@ from typing import Any
 from datalic_prometheus.read_guard import check_request as _read_only_guard
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse
 
+from datalic_prometheus.authoring import AUTHORING_GUIDANCE
 from datalic_prometheus.profile import apply_counts, new_envelope
 from datalic_prometheus.read_guard import (
     PromQLRefused,
@@ -87,8 +88,10 @@ class PrometheusConnector:
     """Read-only Prometheus driver over the HTTP query API."""
 
     database_type = "prometheus"
-    #: This dialect's read guard; query text is checked with it before it reaches the connection.
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     _product = "Prometheus"
 
     def __init__(self, config: dict[str, Any] | None = None, client: Any = None) -> None:

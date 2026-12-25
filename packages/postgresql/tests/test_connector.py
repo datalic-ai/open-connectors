@@ -61,7 +61,8 @@ class TestCapabilities:
         assert CAPABILITIES.slow_queries is True
         assert CAPABILITIES.running_queries is True
         assert CAPABILITIES.sample is True
-        assert CAPABILITIES.write is False
+        # PostgreSQL now exposes editable-grid row writes (SupportsRowWrite).
+        assert CAPABILITIES.write is True
 
 
 class TestProtocolCompliance:

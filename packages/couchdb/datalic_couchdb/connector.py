@@ -36,6 +36,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
+from datalic_couchdb.authoring import AUTHORING_GUIDANCE
 from datalic_couchdb.read_guard import (
     enforce_read_only_mango,
     enforce_read_only_selector,
@@ -67,9 +68,11 @@ class CouchDBConnector:
     """Read-only CouchDB connector: Mango finds, view reads, stats, profiling."""
 
     database_type = "couchdb"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    # Query-writing note db-core hands the query author for this dialect.
+    authoring_guidance = AUTHORING_GUIDANCE
     # A CouchDB object is a database — one name, no schema or parent level.
     OBJECT_REF_LEVELS = 1
 

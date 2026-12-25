@@ -23,6 +23,7 @@ from urllib.parse import quote
 import httpx
 
 from datalic_arangodb.read_guard import enforce_read_only_aql as _read_only_guard
+from datalic_arangodb.authoring import AUTHORING_GUIDANCE
 from datalic_arangodb.read_guard import (
     enforce_filter_expression,
     enforce_read_only_aql,
@@ -58,9 +59,10 @@ class ArangoDBConnector:
     """Read-only ArangoDB connector (collections are tables, AQL is the language)."""
 
     database_type = "arangodb"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     # An ArangoDB object is database.collection — there is no schema level.
     OBJECT_REF_LEVELS = 2
 

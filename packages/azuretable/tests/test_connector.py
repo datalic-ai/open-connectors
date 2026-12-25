@@ -5,7 +5,7 @@ import datetime as dt
 
 import pytest
 
-from datalic_azuretable import AzureTableConnector, AzureTableWriteRefused
+from datalic_azuretable import AUTHORING_GUIDANCE, AzureTableConnector, AzureTableWriteRefused
 from datalic_azuretable.connector import entity_row, plain
 from datalic_azuretable.read_guard import ReadRequest
 
@@ -44,6 +44,13 @@ class FakeBackend:
 @pytest.fixture
 def conn() -> AzureTableConnector:
     return AzureTableConnector({"connection_string": "UseDevelopmentStorage=true"}, client=FakeBackend())
+
+
+def test_key_guidance_and_config() -> None:
+    assert AzureTableConnector.database_type == "azuretable"
+    assert AzureTableConnector.authoring_guidance == AUTHORING_GUIDANCE
+    with pytest.raises(ValueError):
+        AzureTableConnector({})
 
 
 def test_plain_and_entity_row() -> None:

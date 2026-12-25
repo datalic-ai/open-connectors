@@ -26,6 +26,7 @@ from datalic_db_core import (
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
 from datalic_firebird import CAPABILITIES, FirebirdConnector
+from datalic_firebird.authoring import AUTHORING_GUIDANCE
 from datalic_firebird.connector import _type_name, fold_ident
 from datalic_firebird.session import build_dsn
 
@@ -253,3 +254,11 @@ class TestAnalyzeColumn:
         assert s.calls == []
 
 
+class TestAuthoring:
+    def test_connector_exposes_guidance(self):
+        assert FirebirdConnector.authoring_guidance == AUTHORING_GUIDANCE
+
+    def test_guidance_is_brain_not_cage(self):
+        for token in ("QoQ", "MoM", "YoY", "EMEA", "APAC", "revenue", "customer",
+                      "region", "§", "per doc", "bug-"):
+            assert token not in AUTHORING_GUIDANCE

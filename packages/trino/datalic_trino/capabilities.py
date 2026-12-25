@@ -6,5 +6,5 @@ CAPABILITIES = FeatureCapability(
     explain=True,
     table_stats=True,
     sample=True,
-    write=False,
+    write=True,
 )

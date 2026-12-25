@@ -29,6 +29,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
+from datalic_cosmosdb.authoring import AUTHORING_GUIDANCE
 from datalic_cosmosdb.read_guard import CosmosStatement, enforce_read_only_cosmos
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,8 @@ class CosmosDBConnector:
     """Read-only Azure Cosmos DB for NoSQL connector."""
 
     database_type = "cosmosdb"
+    # Query-writing note db-core hands the query author for this dialect.
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is database.container — no schema level.
     OBJECT_REF_LEVELS = 2
 

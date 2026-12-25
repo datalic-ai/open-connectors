@@ -33,6 +33,7 @@ from datalic_mysql import (
     StarRocksConnector,
     TiDBConnector,
 )
+from datalic_mysql.authoring import ENGINE_AUTHORING_GUIDANCE
 from datalic_mysql.connector import (
     SERVER_FLAVOR_DORIS,
     SERVER_FLAVOR_SINGLESTORE,
@@ -409,6 +410,22 @@ def test_default_ports(key, port):
 # ---------------------------------------------------------------------------
 # Authoring notes
 # ---------------------------------------------------------------------------
+
+
+@ALL_ENGINES
+def test_every_engine_carries_its_authoring_note(key):
+    assert ENGINE_CLASSES[key].authoring_guidance == ENGINE_AUTHORING_GUIDANCE[key]
+
+
+def test_authoring_notes_cover_exactly_the_engines():
+    assert set(ENGINE_AUTHORING_GUIDANCE) == set(ENGINES)
+
+
+@pytest.mark.parametrize("key", sorted(ENGINE_AUTHORING_GUIDANCE))
+def test_authoring_notes_are_brain_not_cage(key):
+    note = ENGINE_AUTHORING_GUIDANCE[key]
+    for token in ("QoQ", "MoM", "YoY", "EMEA", "APAC", "revenue", "customer", "orders"):
+        assert token not in note
 
 
 def test_tls_through_an_ssh_tunnel_checks_the_real_host_name() -> None:

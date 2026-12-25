@@ -41,6 +41,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_vertica.authoring import AUTHORING_GUIDANCE
 from datalic_vertica.read_guard import (
     VerticaStatement,
     enforce_vertica_read_only,
@@ -99,6 +100,8 @@ class VerticaConnector(BaseSQLColumnStatsMixin):
     """Vertica — read-only by construction."""
 
     database_type = "vertica"
+    # Query-writing note for the model (datalic_db_core.authoring_guidance).
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

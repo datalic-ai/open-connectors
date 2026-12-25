@@ -7,6 +7,7 @@ from datalic_db_core import (
     ConnectorRegistry,
     DatabaseConnector,
     SupportsExplain,
+    SupportsKillQuery,
     SupportsLocks,
     SupportsObjectDDL,
     SupportsObjectList,
@@ -24,6 +25,7 @@ class TestCapabilities:
         assert CAPABILITIES.explain is True
         assert CAPABILITIES.slow_queries is False
         assert CAPABILITIES.running_queries is True
+        assert CAPABILITIES.kill_query is True
         assert CAPABILITIES.locks is False
         assert CAPABILITIES.write is False
         assert CAPABILITIES.sample is True
@@ -42,6 +44,8 @@ class TestProtocolCompliance:
     def test_supports_running_queries(self):
         assert isinstance(AthenaConnector({}), SupportsRunningQueries)
 
+    def test_supports_kill_query(self):
+        assert isinstance(AthenaConnector({}), SupportsKillQuery)
 
     def test_supports_sample(self):
         assert isinstance(AthenaConnector({}), SupportsSample)

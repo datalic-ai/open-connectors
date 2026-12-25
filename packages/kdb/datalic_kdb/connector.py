@@ -28,6 +28,7 @@ from typing import Any
 from datalic_kdb.read_guard import assert_read_only as _read_only_guard
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse
 
+from datalic_kdb.authoring import AUTHORING_GUIDANCE
 from datalic_kdb.profile import new_envelope
 from datalic_kdb.read_guard import assert_read_only, check_name
 
@@ -105,6 +106,7 @@ class KdbConnector:
     #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
     #: before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any] | None = None, client: Any = None) -> None:
         self.config = dict(config or {})

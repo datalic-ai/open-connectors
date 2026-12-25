@@ -36,6 +36,7 @@ from datalic_db_core import (
     normalize_type,
 )
 
+from datalic_meilisearch.authoring import AUTHORING_GUIDANCE
 from datalic_meilisearch.facets import columns_of, facet_rows, facet_search_rows
 from datalic_meilisearch.filters import compile_filter
 from datalic_meilisearch.read_guard import check_endpoint, check_index_uid, validate_query
@@ -65,9 +66,11 @@ class MeilisearchConnector:
     """Read-only Meilisearch connector: search, facets, vector search."""
 
     database_type = "meilisearch"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    # Query-writing note db-core hands the query author for this dialect.
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is a bare index uid — no database, no schema.
     OBJECT_REF_LEVELS = 1
 

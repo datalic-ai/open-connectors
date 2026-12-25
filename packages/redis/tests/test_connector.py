@@ -93,9 +93,13 @@ class TestInit:
         conn = RedisConnector({})
         assert conn.database_type == "redis"
 
-    def test_there_is_no_switch_that_allows_writes(self):
-        assert not hasattr(RedisConnector({"allow_writes": True}), "_allow_writes")
+    def test_allow_writes_default_false(self):
+        conn = RedisConnector({})
+        assert conn._allow_writes is False
 
+    def test_allow_writes_explicit(self):
+        conn = RedisConnector({"allow_writes": True})
+        assert conn._allow_writes is True
 
     def test_config_preserved(self):
         cfg = {"host": "localhost", "port": 6379}
@@ -188,11 +192,17 @@ class TestNormalizeRedisResult:
 
 class TestWriteBlocked:
     def test_write_command_blocked_in_readonly_mode(self):
-        """Write commands are known, so they are refused by name."""
+        """Write commands should be rejected when allow_writes is False."""
         conn = RedisConnector({"host": "localhost"})
+        assert conn._allow_writes is False
         # We verify the safety check logic indirectly: the command is in WRITE_COMMANDS
         assert "SET" in WRITE_COMMANDS
         assert "DEL" in WRITE_COMMANDS
+
+    def test_write_command_allowed_when_enabled(self):
+        """allow_writes=True should permit write commands."""
+        conn = RedisConnector({"host": "localhost", "allow_writes": True})
+        assert conn._allow_writes is True
 
 
 class TestListTables:

@@ -2,7 +2,7 @@
 
 Reads a DuckDB file, or CSV and Parquet files in folders you allow: queries, tables and columns, column statistics and text search.
 
-**It only reads.** The statement is parsed and refused unless it is a single read, and the file is always opened read-only. Reading other files is refused outside the folders in `file_roots`. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads when `read_only` is set.** The statement is parsed and refused unless it is a single read, and the file is opened read-only. Reading other files is refused outside the folders in `file_roots`. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -14,7 +14,7 @@ from datalic_duckdb import DuckDBConnector
 
 
 async def main():
-    db = DuckDBConnector({"path": "shop.duckdb", "schema": "main"})
+    db = DuckDBConnector({"path": "shop.duckdb", "schema": "main", "read_only": True})
     await db.connect()
     try:
         for table in await db.list_tables():
@@ -39,7 +39,17 @@ the example uses.
 |---|---|
 | `path` | The database file |
 | `schema` | Schema to list |
+| `read_only` | Set it to `True` unless you want to write |
 | `file_roots` | Folders whose files a query may read |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- **The file is opened for writing unless you set `read_only` to `True`**, and `execute` then runs writes too.
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Policy-Scoped Execution
 

@@ -21,6 +21,8 @@ from datalic_db_core import (
     SupportsRowRead,
     SupportsSample,
     SupportsTableStats,
+    DatabaseType,
+    authoring_guidance,
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
@@ -101,6 +103,22 @@ def test_analyze_column_accepts_every_protocol_keyword() -> None:
 def test_capabilities_are_read_only() -> None:
     assert CAPABILITIES.write is False
     assert CAPABILITIES.aggregation is True
+
+
+def test_connector_carries_authoring_guidance() -> None:
+    from datalic_arangodb.authoring import AUTHORING_GUIDANCE
+
+    assert ArangoDBConnector.authoring_guidance == AUTHORING_GUIDANCE
+    assert "AQL" in AUTHORING_GUIDANCE and "RETURN" in AUTHORING_GUIDANCE
+
+
+@pytest.mark.skipif(
+    "arangodb" not in {t.value for t in DatabaseType},
+    reason="db-core DatabaseType has no ARANGODB member yet (shared change pending)",
+)
+def test_authoring_guidance_is_served_through_db_core() -> None:
+    note = authoring_guidance("arangodb", ArangoDBConnector)
+    assert note and "AQL" in note
 
 
 # --- connection ---

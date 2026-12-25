@@ -33,9 +33,9 @@ def test_write_ops_refused_read_only(op):
         _run(conn.execute({"op": op, "collection": "Articles"}))
 
 
-def test_asking_for_writes_does_not_allow_them():
+def test_write_op_with_allow_writes_still_not_implemented():
     conn = make_connector(_fake(), allow_writes=True)
-    with pytest.raises(ReadOnlyViolationError):
+    with pytest.raises(NotImplementedError):
         _run(conn.execute({"op": "insert", "collection": "Articles"}))
 
 

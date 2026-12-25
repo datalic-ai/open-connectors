@@ -5,7 +5,9 @@ from typing import Any
 
 import pytest
 
+from datalic_db_core import authoring_guidance
 from datalic_prometheus import PrometheusConnector
+from datalic_prometheus.authoring import AUTHORING_GUIDANCE
 from datalic_prometheus.connector import flatten, iso, number, _duration_seconds
 from datalic_prometheus.profile import apply_counts, new_envelope
 from datalic_prometheus.read_guard import PromQLRefused
@@ -190,3 +192,8 @@ def test_profile_helpers() -> None:
     assert env["null_count"] == 1 and env["top_values"] == [{"value": "a", "count": 2}] and env["max"] == "b"
 
 
+def test_authoring_guidance_is_structural() -> None:
+    assert PrometheusConnector.authoring_guidance == AUTHORING_GUIDANCE
+    for token in ("warehouse", "revenue", "QoQ", "EMEA", "region"):
+        assert token not in AUTHORING_GUIDANCE
+    assert authoring_guidance("prometheus", PrometheusConnector) in (None, AUTHORING_GUIDANCE)

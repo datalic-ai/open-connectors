@@ -46,6 +46,7 @@ from datalic_db_core import (
     rank_object_matches,
 )
 
+from datalic_neo4j.authoring import MEMGRAPH_AUTHORING_GUIDANCE
 from datalic_neo4j.connector import Neo4jConnector
 from datalic_neo4j.objects import _CATEGORY_KEYS, _DDL_CATEGORIES
 from datalic_neo4j.read_guard import enforce_memgraph_read_only
@@ -115,6 +116,7 @@ class MemgraphConnector(Neo4jConnector):
     """
 
     database_type = "memgraph"
+    authoring_guidance = MEMGRAPH_AUTHORING_GUIDANCE
     read_only_guard = staticmethod(enforce_memgraph_read_only)
 
     def __init__(self, config: dict[str, Any]) -> None:

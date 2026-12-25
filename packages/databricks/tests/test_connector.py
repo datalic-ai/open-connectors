@@ -73,9 +73,9 @@ class TestCapabilities:
     def test_running_queries_disabled(self):
         assert CAPABILITIES.running_queries is False
 
-    def test_it_does_not_write(self):
+    def test_write_enabled(self):
         # Databricks now exposes editable-grid row writes (SupportsRowWrite).
-        assert CAPABILITIES.write is False
+        assert CAPABILITIES.write is True
 
 
 class TestProtocolCompliance:

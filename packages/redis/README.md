@@ -2,7 +2,7 @@
 
 Reads Redis: a fixed list of read commands, key groups and their sizes, and vector search. It also has classes for Valkey, Dragonfly and KeyDB.
 
-**It only reads.** Only commands on a fixed list of reads run. Everything else is refused, including Lua scripts. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads by default.** Only commands on a fixed list of reads run. Lua scripts are always refused. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -38,6 +38,13 @@ the example uses.
 | `host`, `port`, `username`, `password`, `db` | Where and how to connect |
 | `url` | Used instead of the fields above |
 | `ssl` | Use TLS |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `execute` runs a fixed list of write commands when you set `allow_writes` to `True`. The default is `False`.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
 
 ## Valkey
 

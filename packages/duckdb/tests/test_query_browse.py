@@ -19,8 +19,8 @@ def _run(coro):
 async def _seed():
     c = DuckDBConnector({"path": ":memory:", "schema": "main"})
     await c.connect()
-    c._conn.execute("CREATE TABLE t (id INTEGER, name VARCHAR)")
-    c._conn.execute("INSERT INTO t VALUES (3,'c'),(1,'a'),(2,'b')")
+    await c.execute("CREATE TABLE t (id INTEGER, name VARCHAR)")
+    await c.execute("INSERT INTO t VALUES (3,'c'),(1,'a'),(2,'b')")
     return c
 
 

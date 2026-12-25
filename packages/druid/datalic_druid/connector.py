@@ -47,6 +47,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_druid.authoring import AUTHORING_GUIDANCE
 from datalic_druid.read_guard import enforce_druid_read_only, raise_if_not_read_only
 
 
@@ -81,6 +82,7 @@ class DruidConnector(BaseSQLColumnStatsMixin):
     """Read-only Druid SQL connector (datasources, lookups, sys tables)."""
 
     database_type = "druid"
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self, config: dict[str, Any], *, transport: httpx.AsyncBaseTransport | None = None,

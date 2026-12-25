@@ -30,10 +30,10 @@ def test_write_op_refused_in_read_only_mode(op):
         _run(conn.execute({"op": op, "collection": "articles"}))
 
 
-def test_asking_for_writes_does_not_allow_them():
+def test_write_op_with_allow_writes_is_still_not_implemented():
     conn = QdrantConnector({"host": "localhost", "allow_writes": True})
     conn._client = FakeQdrantClient()
-    with pytest.raises(ReadOnlyViolationError):
+    with pytest.raises(NotImplementedError, match="upsert"):
         _run(conn.execute({"op": "upsert", "collection": "articles"}))
 
 

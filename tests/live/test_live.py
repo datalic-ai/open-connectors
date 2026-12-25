@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from datalic_db_core import ConnectorRegistry
+from datalic_db_core import ROW_WRITE_UPDATE, ConnectorRegistry, RowEdit
 
 ROOT = Path(__file__).resolve().parents[2]
 LOGIN = {"host": "127.0.0.1", "database": "shop", "user": "demo", "password": "demo-only"}
@@ -21,9 +21,8 @@ CONFIG = {
     "mysql": {**LOGIN, "port": 23306},
     "mariadb": {**LOGIN, "port": 23307},
     "clickhouse": {**LOGIN, "port": 29000},
-    # Asking for a writable file must not make one.
-    "sqlite": {"path": str(ROOT / "shop.db"), "read_only": False},
-    "duckdb": {"path": str(ROOT / "shop.duckdb"), "schema": "main", "read_only": False},
+    "sqlite": {"path": str(ROOT / "shop.db"), "read_only": True},
+    "duckdb": {"path": str(ROOT / "shop.duckdb"), "schema": "main", "read_only": True},
     "mongodb": {"uri": "mongodb://127.0.0.1:27018", "database": "shop"},
     "redis": {"host": "127.0.0.1", "port": 26379},
     "elasticsearch": {"host": "127.0.0.1", "port": 29200, "scheme": "http"},
@@ -221,3 +220,30 @@ def test_the_readme_example_runs(package, tmp_path):
     done = subprocess.run([sys.executable, str(script)], cwd=ROOT, capture_output=True, text=True, timeout=60, env=os.environ)
     assert done.returncode == 0, done.stderr[-1500:]
     assert "100" in done.stdout or package in ("redis", "elasticsearch"), done.stdout
+
+
+@pytest.mark.parametrize("key", ["postgresql", "mysql", "mariadb", "sqlite", "duckdb"])
+async def test_a_deliberate_edit_changes_one_row(key):
+    """The other side of the refusals above: a row edit is a call of its own, and it does what its preview says."""
+    db = ConnectorRegistry.create(key, {**CONFIG[key], "read_only": False})
+    await db.connect()
+    try:
+        async def amounts() -> dict:
+            rows = (await db.execute("SELECT id, amount FROM orders ORDER BY id")).rows
+            return {r["id"]: float(r["amount"]) for r in rows}
+
+        before = await amounts()
+        first = min(before)
+        edit = RowEdit(table="orders", kind=ROW_WRITE_UPDATE, pk={"id": first}, values={"amount": 77.5})
+        assert "UPDATE" in (await db.preview_row_edit(edit)).sql.upper()
+        assert await amounts() == before, "a preview must not change anything"
+        try:
+            assert await db.apply_row_edit(edit) == 1
+            assert await amounts() == {**before, first: 77.5}
+        finally:
+            await db.apply_row_edit(RowEdit(table="orders", kind=ROW_WRITE_UPDATE, pk={"id": first}, values={"amount": before[first]}))
+        assert await amounts() == before
+        with pytest.raises(ValueError):
+            await db.apply_row_edit(RowEdit(table="orders", kind=ROW_WRITE_UPDATE, pk={}, values={"amount": 0}))
+    finally:
+        await db.disconnect()

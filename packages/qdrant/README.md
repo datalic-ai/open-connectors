@@ -2,7 +2,7 @@
 
 Vector similarity search, metadata paging, and payload filtering.
 
-**It only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
+**`execute` only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
 rights: that is the protection that does not depend on this code.
 
 ## Use
@@ -20,7 +20,7 @@ Registered as: `qdrant`.
 
 ## Settings
 
-The settings the code reads: `api_key`, `grpc_port`, `host`, `https`, `port`, `prefer_grpc`, `prefix`, `timeout`, `url`.
+The settings the code reads: `allow_writes`, `api_key`, `grpc_port`, `host`, `https`, `port`, `prefer_grpc`, `prefix`, `timeout`, `url`.
 
 ## Licence
 

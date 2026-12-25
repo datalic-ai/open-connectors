@@ -2,7 +2,7 @@
 
 Read-only Firebird 3+ connector: RDB$ catalog, MON$ monitoring, read-only transactions.
 
-**It only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
+**`execute` only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
 rights: that is the protection that does not depend on this code.
 
 ## Use

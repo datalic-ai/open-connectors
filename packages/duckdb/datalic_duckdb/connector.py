@@ -47,6 +47,10 @@ from datalic_duckdb.objects import (
     DuckDBObjectListMixin,
     DuckDBObjectSearchMixin,
 )
+from datalic_duckdb.prep import DuckDBPrepMixin
+from datalic_duckdb.prep_native import DuckDBPrepNativeMixin
+from datalic_duckdb.rowwrite import DuckdbRowWriteMixin
+from datalic_duckdb.writeback import DuckDBWriteMixin
 
 
 logger = logging.getLogger(__name__)
@@ -54,6 +58,10 @@ logger = logging.getLogger(__name__)
 
 class DuckDBConnector(
     DuckDBAccessPolicyMixin,
+    DuckDBWriteMixin,
+    DuckdbRowWriteMixin,
+    DuckDBPrepMixin,
+    DuckDBPrepNativeMixin,
     BaseSQLColumnStatsMixin,
     BaseSQLCohortMixin,
     DuckDBObjectListMixin,
@@ -75,7 +83,7 @@ class DuckDBConnector(
         self.config = config or {}
         self._path = self.config.get("path") or ":memory:"
         self._schema = self.config.get("schema") or "main"
-        self._read_only = True
+        self._read_only = bool(self.config.get("read_only", False))
         # Folders / ``scheme://bucket/prefix`` URLs a read-only connection may
         # read files from (read_csv, read_parquet, FROM '<path>' …). Empty:
         # no file or URL is readable through a read-only connection.
@@ -102,7 +110,7 @@ class DuckDBConnector(
             if self._conn is not None:  # double-checked under lock
                 return
             self._conn = await asyncio.to_thread(
-                duckdb.connect, self._path, self._path != ":memory:",
+                duckdb.connect, self._path, self._read_only,
             )
             # Make unqualified table refs resolve through the
             # configured schema. LLM-generated SQL sometimes uses

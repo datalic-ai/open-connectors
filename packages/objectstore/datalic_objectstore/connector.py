@@ -37,6 +37,7 @@ from datalic_duckdb.scoped import (
     unique_names,
 )
 
+from datalic_objectstore.authoring import AUTHORING_GUIDANCE
 from datalic_objectstore.providers import (
     PROVIDER_AZURE,
     PROVIDER_GCS,
@@ -55,6 +56,7 @@ class ObjectStoreConnector(ScopedFileConnector):
 
     database_type = "objectstore"
     families = FAMILIES
+    authoring_guidance = AUTHORING_GUIDANCE
     #: Set by the fixed-provider subclasses; None = read ``config["provider"]``.
     fixed_provider: str | None = None
 

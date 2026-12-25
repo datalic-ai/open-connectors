@@ -2,7 +2,7 @@
 
 Reads Neo4j: Cypher queries, node labels and their properties, indexes, running queries, column statistics and vector search. It also has a class for Memgraph.
 
-**It only reads.** Cypher that writes, and procedures that are not known to be reads, are refused. The session is opened for reading. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads.** Cypher that writes, and procedures that are not known to be reads, are refused. The session is opened for reading. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -38,6 +38,14 @@ the example uses.
 | `uri` | For example `bolt://host:7687` |
 | `user`, `password`, `database` | How to connect |
 | `encrypted` | Use TLS |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Access Policy (governed reads)
 

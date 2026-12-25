@@ -64,8 +64,9 @@ class TestCapabilities:
     def test_sample_enabled(self):
         assert CAPABILITIES.sample is True
 
-    def test_it_does_not_write(self):
-        assert CAPABILITIES.write is False
+    def test_write_enabled(self):
+        # Snowflake now exposes editable-grid row writes (SupportsRowWrite).
+        assert CAPABILITIES.write is True
 
     def test_slow_queries_disabled(self):
         assert CAPABILITIES.slow_queries is False

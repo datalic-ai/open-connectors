@@ -10,7 +10,7 @@ KEYS = sorted(ConnectorRegistry.list_available())
 
 BASE = {"host": "h", "database": "d", "user": "u", "password": "p", "url": "http://h", "uri": "http://h", "project": "p",
         "instance": "i", "path": ":memory:", "account": "a", "region": "r", "schema": "s", "index": "t", "warehouse": "w",
-        "keyspace": "k", "token": "t"}
+        "keyspace": "k", "token": "t", "read_only": True}
 #: Types whose settings are checked when the connector is made.
 OWN = {
     "azuretable": {"connection_string": "DefaultEndpointsProtocol=https;AccountName=a;AccountKey=YQ==;EndpointSuffix=x"},

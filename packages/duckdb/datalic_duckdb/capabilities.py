@@ -12,7 +12,7 @@ CAPABILITIES = FeatureCapability(
     database_stats=True,
     sample=True,
     aggregation=False,
-    write=False,
+    write=True,
 )
 
 # MotherDuck (``datalic_duckdb.motherduck``) is always read-only: the guard

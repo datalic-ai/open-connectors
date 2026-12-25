@@ -40,6 +40,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
+from datalic_couchbase.authoring import AUTHORING_GUIDANCE
 from datalic_couchbase.read_guard import enforce_read_only_sqlpp, statement_kind
 
 logger = logging.getLogger(__name__)
@@ -145,6 +146,7 @@ class CouchbaseConnector:
     """Read-only Couchbase Server / Capella connector (SQL++)."""
 
     database_type = "couchbase"
+    authoring_guidance = AUTHORING_GUIDANCE
     # bucket.scope.collection
     OBJECT_REF_LEVELS = 3
 

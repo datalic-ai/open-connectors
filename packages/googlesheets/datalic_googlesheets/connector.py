@@ -32,6 +32,7 @@ from datalic_duckdb.scoped import (
     unique_names,
 )
 
+from datalic_googlesheets.authoring import AUTHORING_GUIDANCE
 from datalic_googlesheets.client import GoogleAuthTransport, SheetsApi, Transport
 from datalic_db_core.read_guard import ReadOnlyQueryError
 from datalic_duckdb.scoped.connector import _canonical_read_only_error
@@ -47,6 +48,7 @@ class GoogleSheetsConnector(ScopedFileConnector):
 
     database_type = "googlesheets"
     families = FAMILIES
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any], *, transport: Transport | None = None) -> None:
         super().__init__(config)

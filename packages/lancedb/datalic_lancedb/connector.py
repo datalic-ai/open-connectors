@@ -31,6 +31,7 @@ from datalic_lancedb.read_guard import validate_query as _read_only_guard
 from datalic_db_core import ColumnInfo, DatabaseStats, QueryResponse, SchemaResponse, TableStats
 from datalic_db_core import normalize_type
 
+from datalic_lancedb.authoring import AUTHORING_GUIDANCE
 from datalic_lancedb.filters import compile_filter
 from datalic_lancedb.read_guard import check_column, check_table_name, check_where, validate_query
 
@@ -55,9 +56,10 @@ class LanceDBConnector:
     """Read-only LanceDB connector: scans, counts, full-text and vector search."""
 
     database_type = "lancedb"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is a bare table name — no database, no schema.
     OBJECT_REF_LEVELS = 1
 

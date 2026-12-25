@@ -5,7 +5,9 @@ from typing import Any
 
 import pytest
 
+from datalic_db_core import authoring_guidance
 from datalic_victoriametrics import VictoriaMetricsConnector
+from datalic_victoriametrics.authoring import AUTHORING_GUIDANCE
 from datalic_victoriametrics.connector import flatten, iso, number, _duration_seconds
 from datalic_victoriametrics.profile import apply_counts, new_envelope
 from datalic_victoriametrics.read_guard import PromQLRefused
@@ -188,6 +190,13 @@ def test_helpers() -> None:
 def test_profile_helpers() -> None:
     env = apply_counts(new_envelope(4, "label"), [("a", 2), ("b", 1), ("", 1)], 1)
     assert env["null_count"] == 1 and env["top_values"] == [{"value": "a", "count": 2}] and env["max"] == "b"
+
+
+def test_authoring_guidance_is_structural() -> None:
+    assert VictoriaMetricsConnector.authoring_guidance == AUTHORING_GUIDANCE
+    for token in ("warehouse", "revenue", "QoQ", "EMEA", "region"):
+        assert token not in AUTHORING_GUIDANCE
+    assert authoring_guidance("victoriametrics", VictoriaMetricsConnector) in (None, AUTHORING_GUIDANCE)
 
 
 async def test_cluster_tenant_prefixes_every_path() -> None:

@@ -37,7 +37,11 @@ from datalic_db_core.read_only import (
 from datalic_db_core import BaseSQLColumnStatsMixin, BaseSQLCohortMixin
 
 from datalic_clickhouse.access_policy import ClickHouseAccessPolicyMixin
+from datalic_clickhouse.writeback import ClickHouseWriteMixin
 
+from datalic_clickhouse.prep import ClickHousePrepMixin
+from datalic_clickhouse.prep_native import ClickHousePrepNativeMixin
+from datalic_clickhouse.rowwrite import ClickhouseRowWriteMixin
 from datalic_clickhouse.objects import (
     ClickHouseObjectDDLMixin,
     ClickHouseObjectListMixin,
@@ -60,6 +64,10 @@ class ClickHouseConnector(
     BaseSQLColumnStatsMixin,
     BaseSQLCohortMixin,
     ClickHouseAccessPolicyMixin,
+    ClickHouseWriteMixin,
+    ClickhouseRowWriteMixin,
+    ClickHousePrepMixin,
+    ClickHousePrepNativeMixin,
 ):
     """ClickHouse connector with system table monitoring."""
 

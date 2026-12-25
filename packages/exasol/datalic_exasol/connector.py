@@ -37,6 +37,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_exasol.authoring import AUTHORING_GUIDANCE
 from datalic_exasol.read_guard import (
     ExasolStatement,
     enforce_exasol_read_only,
@@ -99,6 +100,8 @@ class ExasolConnector(BaseSQLColumnStatsMixin):
     """Exasol — read-only by construction."""
 
     database_type = "exasol"
+    # Query-writing note for the model (datalic_db_core.authoring_guidance).
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

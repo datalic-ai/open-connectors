@@ -139,9 +139,9 @@ class TestListTables:
     """
 
     def test_returns_dict_with_name_schema_and_fully_qualified(self):
-        c = SQLiteConnector({"path": ":memory:"})
+        c = SQLiteConnector({"path": ":memory:", "read_only": False})
         _run(c.connect())
-        _run(c._conn.execute("CREATE TABLE sales (qty INTEGER)"))
+        _run(c.execute("CREATE TABLE sales (qty INTEGER)"))
         items = _run(c.list_tables())
         assert items == [
             {
@@ -156,10 +156,10 @@ class TestListTables:
         """The qualified string round-trips through ``execute`` without
         further quoting work — that is the whole point of returning it.
         """
-        c = SQLiteConnector({"path": ":memory:"})
+        c = SQLiteConnector({"path": ":memory:", "read_only": False})
         _run(c.connect())
-        _run(c._conn.execute("CREATE TABLE sales (qty INTEGER)"))
-        _run(c._conn.execute("INSERT INTO sales VALUES (1), (2), (3)"))
+        _run(c.execute("CREATE TABLE sales (qty INTEGER)"))
+        _run(c.execute("INSERT INTO sales VALUES (1), (2), (3)"))
         items = _run(c.list_tables())
         fq = items[0]["fully_qualified"]
         resp = _run(c.execute(f"SELECT COUNT(*) AS n FROM {fq}"))
@@ -168,14 +168,14 @@ class TestListTables:
         _run(c.disconnect())
 
     def test_filters_sqlite_internal_tables(self):
-        c = SQLiteConnector({"path": ":memory:"})
+        c = SQLiteConnector({"path": ":memory:", "read_only": False})
         _run(c.connect())
         # An AUTOINCREMENT column triggers SQLite to create the
         # internal ``sqlite_sequence`` table — verify it is filtered.
-        _run(c._conn.execute(
+        _run(c.execute(
             "CREATE TABLE items (id INTEGER PRIMARY KEY AUTOINCREMENT, v TEXT)"
         ))
-        _run(c._conn.execute("INSERT INTO items (v) VALUES ('a')"))
+        _run(c.execute("INSERT INTO items (v) VALUES ('a')"))
         names = {it["name"] for it in _run(c.list_tables())}
         assert names == {"items"}
         _run(c.disconnect())
@@ -183,9 +183,9 @@ class TestListTables:
     def test_explicit_schema_arg_overrides_default(self):
         """When the caller passes a ``schema`` (e.g., an ATTACH'd DB),
         qualification follows that scope instead of ``main``."""
-        c = SQLiteConnector({"path": ":memory:"})
+        c = SQLiteConnector({"path": ":memory:", "read_only": False})
         _run(c.connect())
-        _run(c._conn.execute("CREATE TABLE sales (qty INTEGER)"))
+        _run(c.execute("CREATE TABLE sales (qty INTEGER)"))
         items = _run(c.list_tables(schema="aux"))
         assert items[0]["schema"] == "aux"
         assert items[0]["fully_qualified"] == '"aux"."sales"'

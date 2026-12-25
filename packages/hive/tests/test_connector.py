@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from datalic_db_core.read_only import ReadOnlyViolationError
 
-from datalic_hive import HiveConnector, HiveQueryError, SparkConnector
+from datalic_hive import CAPABILITIES, HiveConnector, HiveQueryError, SparkConnector
 from tests.fakes import FakeConnection, Router
 
 HIVE_DESCRIBE = [
@@ -303,3 +303,14 @@ async def test_introspect_scope(hive, router):
     assert [d["name"] for d in (await hive.introspect_scope())["databases"]] == ["default", "sales"]
 
 
+def test_capabilities_authoring_and_entry_point():
+    from importlib.metadata import distribution
+
+    assert CAPABILITIES.write is False and CAPABILITIES.paging is True
+    assert "LIMIT <offset>, <n>" in HiveConnector.authoring_guidance
+    assert "OFFSET" in SparkConnector.authoring_guidance
+    eps = [(e.name, e.value) for e in distribution("datalic-hive").entry_points
+           if e.group == "datalic.connectors"]
+    assert eps == [("hive", "datalic_hive:HiveConnector")]
+    assert issubclass(SparkConnector, HiveConnector)
+    assert SparkConnector.database_type == "spark"

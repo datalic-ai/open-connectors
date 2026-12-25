@@ -16,7 +16,7 @@ from datalic_db_core.read_only import ReadOnlyViolationError
 from datalic_db_core.read_guard import ReadOnlyQueryError
 from datalic_db_core.read_guard_corpus import BYPASS_ATTEMPTS
 
-from datalic_sqlserver import FabricConnector, SynapseConnector
+from datalic_sqlserver import FabricConnector, SQLServerConnector, SynapseConnector
 from datalic_sqlserver.azure import AUTH_MODES
 
 
@@ -85,6 +85,13 @@ def _quiet(caplog):
 
 
 # --- keys / class shape ------------------------------------------------------
+
+def test_keys_and_family_subclassing():
+    assert SynapseConnector.database_type == "synapse"
+    assert FabricConnector.database_type == "fabric"
+    assert issubclass(SynapseConnector, SQLServerConnector)
+    assert issubclass(FabricConnector, SQLServerConnector)
+    assert "TOP" in SynapseConnector.authoring_guidance
 
 
 # --- connection string -------------------------------------------------------

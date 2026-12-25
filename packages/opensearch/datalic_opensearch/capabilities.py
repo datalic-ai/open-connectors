@@ -8,5 +8,5 @@ CAPABILITIES = FeatureCapability(
     sample=True,
     aggregation=True,
     full_text_search=True,
-    write=False,
+    write=True,
 )

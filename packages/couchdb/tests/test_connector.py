@@ -10,10 +10,18 @@ import pytest
 from datalic_db_core.read_only import ReadOnlyViolationError
 from datalic_db_core import (
     ANALYZE_COLUMN_PARAMS,
+    DatabaseConnector,
+    SupportsAnalyzeColumn,
+    SupportsExplain,
+    SupportsIndexes,
+    SupportsRowCount,
+    SupportsRowRead,
+    SupportsSample,
+    SupportsTableStats,
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
-from datalic_couchdb import CouchDBConnector
+from datalic_couchdb import CAPABILITIES, CouchDBConnector
 from datalic_couchdb.connector import envelope_from_values, json_type_name
 
 DOCS = [
@@ -75,6 +83,16 @@ def fake() -> FakeCouch:
 def conn(fake: FakeCouch) -> CouchDBConnector:
     return CouchDBConnector({"url": "http://couch:5984", "username": "u", "password": "p"},
                             transport=httpx.MockTransport(fake))
+
+
+def test_protocols_and_capabilities(conn):
+    assert isinstance(conn, DatabaseConnector)
+    for proto in (SupportsAnalyzeColumn, SupportsExplain, SupportsIndexes, SupportsRowCount,
+                  SupportsRowRead, SupportsSample, SupportsTableStats):
+        assert isinstance(conn, proto)
+    assert CAPABILITIES.write is False
+    assert conn.OBJECT_REF_LEVELS == 1
+    assert "selector" in conn.authoring_guidance
 
 
 def test_analyze_column_accepts_every_shared_keyword():

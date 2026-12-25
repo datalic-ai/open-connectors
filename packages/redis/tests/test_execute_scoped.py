@@ -138,7 +138,7 @@ def test_undeterminable_keys_refuse(command):
 )
 def test_write_and_script_commands_hit_read_only_guard(command):
     """The repo's read-only guard stays in the scoped path (default-deny),
-    whatever the connection's settings say."""
+    even when allow_writes is set on the connection."""
     conn = RedisConnector({"host": "localhost", "allow_writes": True})
     conn._client = AsyncMock()
     with pytest.raises(ReadOnlyViolationError):

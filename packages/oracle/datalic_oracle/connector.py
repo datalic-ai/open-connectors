@@ -36,8 +36,12 @@ from datalic_db_core.read_only import (
     is_destructive_sql,
 )
 
+from datalic_oracle.writeback import OracleWriteMixin
 
 from datalic_oracle.access_policy import OracleAccessPolicyMixin
+from datalic_oracle.prep import OraclePrepMixin
+from datalic_oracle.prep_native import OraclePrepNativeMixin
+from datalic_oracle.rowwrite import OracleRowWriteMixin
 from datalic_oracle.vector_search import OracleVectorSearchMixin
 from datalic_oracle.objects import (
     OracleObjectListMixin,
@@ -66,9 +70,13 @@ async def _maybe_await(value: Any) -> Any:
 
 
 class OracleConnector(
+    OracleWriteMixin,
+    OraclePrepMixin,
+    OraclePrepNativeMixin,
     OracleObjectListMixin,
     OracleObjectDDLMixin,
     OracleObjectSearchMixin,
+    OracleRowWriteMixin,
     OracleAccessPolicyMixin,
     BaseSQLColumnStatsMixin,
     BaseSQLCohortMixin,

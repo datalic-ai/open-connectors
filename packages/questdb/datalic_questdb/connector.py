@@ -39,6 +39,7 @@ from datalic_db_core import (
 from datalic_db_core.read_guard import ReadOnlyQueryError
 from datalic_db_core.result_rows import row_get
 
+from datalic_questdb.authoring import AUTHORING_GUIDANCE
 from datalic_questdb.read_guard import enforce_read_only_questdb, statement_kind
 
 logger = logging.getLogger(__name__)
@@ -129,6 +130,7 @@ class QuestDBConnector:
     """Read-only QuestDB connector (HTTP ``/exec``)."""
 
     database_type = "questdb"
+    authoring_guidance = AUTHORING_GUIDANCE
     # A QuestDB table is addressed by its bare name inside the one
     # database the server hosts — no schema level.
     OBJECT_REF_LEVELS = 2

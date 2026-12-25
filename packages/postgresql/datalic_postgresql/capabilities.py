@@ -23,9 +23,10 @@ CAPABILITIES = FeatureCapability(
     slow_queries=True,
     running_queries=True,
     locks=True,
+    kill_query=True,
     sample=True,
     streaming=True,
-    write=False,
+    write=True,
     full_text_search=True,
     # pgvector. Capabilities are static per package, but the extension is a
     # per-connection reality — so True means "may support", and the actual

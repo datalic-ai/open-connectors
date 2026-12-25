@@ -33,6 +33,7 @@ from datalic_vespa.read_guard import validate_query as _read_only_guard
 from datalic_db_core import ColumnInfo, DatabaseStats, QueryResponse, SchemaResponse, TableStats
 from datalic_db_core import normalize_type
 
+from datalic_vespa.authoring import AUTHORING_GUIDANCE
 from datalic_vespa.filters import compile_filter
 from datalic_vespa.grouping import columns_of, grouping_rows, hit_children
 from datalic_vespa.read_guard import check_endpoint, check_schema_name, check_yql, validate_query
@@ -67,9 +68,10 @@ class VespaConnector:
     """Read-only Vespa connector: YQL search, grouping, nearest-neighbor search."""
 
     database_type = "vespa"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is a bare schema name — no database, no schema level above it.
     OBJECT_REF_LEVELS = 1
 

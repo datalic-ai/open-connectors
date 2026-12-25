@@ -29,6 +29,9 @@ from datalic_db_core import (
     DatabaseStats,
     ExplainResult,
     IndexInfo,
+    KILL_MODE_CANCEL,
+    KILL_MODE_TERMINATE,
+    KILL_MODES,
     LockInfo,
     QueryResponse,
     RunningQuery,
@@ -44,12 +47,16 @@ from datalic_db_core.read_guard import ReadOnlyStatement
 from datalic_postgresql.read_guard import enforce_pg_read_only
 from datalic_db_core import BaseSQLColumnStatsMixin, BaseSQLCohortMixin
 
+from datalic_postgresql.writeback import PostgresWriteMixin
 
+from datalic_postgresql.prep import PostgresPrepMixin
+from datalic_postgresql.prep_native import PostgresPrepNativeMixin
 from datalic_postgresql.objects import (
     PostgresObjectDDLMixin,
     PostgresObjectListMixin,
     PostgresObjectSearchMixin,
 )
+from datalic_postgresql.rowwrite import PostgresRowWriteMixin
 from datalic_postgresql.access_policy import PostgresAccessPolicyMixin
 from datalic_postgresql.vector_search import PostgreSQLVectorSearchMixin
 from datalic_postgresql.metrics import PostgresMetricCompilerMixin
@@ -159,9 +166,13 @@ def _enforce_pg_read_only(query: str) -> ReadOnlyStatement:
 
 
 class PostgreSQLConnector(
+    PostgresWriteMixin,
+    PostgresPrepMixin,
+    PostgresPrepNativeMixin,
     PostgresObjectListMixin,
     PostgresObjectDDLMixin,
     PostgresObjectSearchMixin,
+    PostgresRowWriteMixin,
     PostgresAccessPolicyMixin,
     PostgreSQLVectorSearchMixin,
     PostgresMetricCompilerMixin,
@@ -173,7 +184,7 @@ class PostgreSQLConnector(
 
     Implements: DatabaseConnector, SupportsExplain, SupportsIndexes,
     SupportsTableStats, SupportsDDL, SupportsSlowQueries,
-    SupportsRunningQueries, SupportsLocks,
+    SupportsRunningQueries, SupportsLocks, SupportsKillQuery,
     SupportsSample, SupportsObjectList
     """
 
@@ -1284,6 +1295,27 @@ class PostgreSQLConnector(
             for r in rows
         ]
 
+    async def kill_query(self, pid: str, mode: str = KILL_MODE_TERMINATE) -> bool:
+        """Stop the session ``pid``; ``cancel`` aborts the statement, ``terminate`` the backend.
+
+        Maps the cross-dialect kill modes to Postgres' own functions:
+        ``cancel`` → ``pg_cancel_backend`` (signals the backend to abort its
+        current query, connection survives); ``terminate`` →
+        ``pg_terminate_backend`` (closes the whole backend). An unknown mode or
+        a non-integer pid is a programming error this refuses rather than
+        guessing. Returns Postgres' own success boolean.
+        """
+        if mode not in KILL_MODES:
+            raise ValueError(f"unknown kill mode: {mode!r} (expected one of {KILL_MODES})")
+        try:
+            pid_int = int(pid)
+        except (TypeError, ValueError):
+            raise ValueError(f"pid must be an integer backend id, got {pid!r}")
+
+        func = "pg_cancel_backend" if mode == KILL_MODE_CANCEL else "pg_terminate_backend"
+        async with self._pool.acquire() as conn:
+            result = await conn.fetchval(f"SELECT {func}($1)", pid_int)
+        return bool(result)
 
     # =========================================================================
     # Sample
@@ -1827,6 +1859,49 @@ class CockroachDBConnector(PostgreSQLConnector):
             for r in rows
         ]
 
+    async def kill_query(self, pid: str, mode: str = KILL_MODE_TERMINATE) -> bool:
+        """Stop a statement (``cancel``) or its whole session (``terminate``).
+
+        CockroachDB's ``pg_cancel_backend`` / ``pg_terminate_backend`` are
+        stubs, so the cross-dialect kill modes map to the native statements:
+        ``cancel`` → ``CANCEL QUERY <id>``; ``terminate`` → look up the
+        query's session in ``crdb_internal.cluster_queries`` and ``CANCEL
+        SESSION``. ``pid`` is the ``query_id`` returned by
+        :meth:`get_running_queries`. Unknown mode or malformed id: refuse
+        (fail closed). A query id that is no longer running returns False.
+        """
+        if mode not in KILL_MODES:
+            raise ValueError(f"unknown kill mode: {mode!r} (expected one of {KILL_MODES})")
+        if not isinstance(pid, str) or self._CRDB_ID_RE.fullmatch(pid) is None:
+            raise ValueError(
+                f"pid must be a CockroachDB query id (lowercase hex), got {pid!r}"
+            )
+
+        async with self._pool.acquire() as conn:
+            if mode == KILL_MODE_CANCEL:
+                statement = f"CANCEL QUERY '{pid}'"
+            else:
+                session_id = await conn.fetchval(
+                    "SELECT session_id FROM crdb_internal.cluster_queries "
+                    "WHERE query_id = $1",
+                    pid,
+                )
+                if session_id is None:
+                    return False
+                if self._CRDB_ID_RE.fullmatch(str(session_id)) is None:
+                    raise ValueError(
+                        f"unexpected session id shape from server: {session_id!r}"
+                    )
+                statement = f"CANCEL SESSION '{session_id}'"
+            try:
+                await conn.execute(statement)
+            except asyncpg.exceptions.PostgresError as e:
+                logger.warning(
+                    "[cockroachdb] kill_query failed for %s (%s): %s",
+                    pid, mode, e, exc_info=True,
+                )
+                return False
+        return True
 
     async def explain(
         self, query: str | dict | list, analyze: bool = False,

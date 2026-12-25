@@ -31,13 +31,17 @@ from datalic_db_core.security import validate_identifier, quote_identifier
 from datalic_bigquery.read_guard import enforce_bigquery_read_only
 from datalic_db_core import BaseSQLColumnStatsMixin, BaseSQLCohortMixin
 
+from datalic_bigquery.writeback import BigQueryWriteMixin
 
 from datalic_bigquery.access_policy import BigQueryAccessPolicyMixin
+from datalic_bigquery.prep import BigQueryPrepMixin
+from datalic_bigquery.prep_native import BigQueryPrepNativeMixin
 from datalic_bigquery.objects import (
     BigQueryObjectListMixin,
     BigQueryObjectDDLMixin,
     BigQueryObjectSearchMixin,
 )
+from datalic_bigquery.rowwrite import BigqueryRowWriteMixin
 from datalic_bigquery.vector_search import BigQueryVectorSearchMixin
 
 
@@ -53,9 +57,13 @@ def _run_sync(fn, *args, **kwargs):
 
 
 class BigQueryConnector(
+    BigQueryWriteMixin,
+    BigQueryPrepMixin,
+    BigQueryPrepNativeMixin,
     BigQueryObjectListMixin,
     BigQueryObjectDDLMixin,
     BigQueryObjectSearchMixin,
+    BigqueryRowWriteMixin,
     BigQueryAccessPolicyMixin,
     BaseSQLColumnStatsMixin,
     BaseSQLCohortMixin,

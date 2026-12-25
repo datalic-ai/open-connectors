@@ -71,6 +71,10 @@ def test_guard_parses_impala_as_hiveql():
                            dialect="impala")
 
 
+def test_authoring_note_is_impala_specific():
+    assert "OFFSET" in ImpalaConnector.authoring_guidance and "Impala" in ImpalaConnector.authoring_guidance
+
+
 async def test_lost_session_reconnects_once(router):
     """After an impalad restart every call failed with "TSocket read 0 bytes" until the app was
     restarted: the dead HiveServer2 session was kept. A lost session is now reopened once."""

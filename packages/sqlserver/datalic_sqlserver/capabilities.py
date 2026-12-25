@@ -13,7 +13,7 @@ CAPABILITIES = FeatureCapability(
     slow_queries=True,
     running_queries=True,
     sample=True,
-    write=False,
+    write=True,
 )
 
 # Azure Synapse SQL / Microsoft Fabric ride this driver (``datalic_sqlserver.azure``)

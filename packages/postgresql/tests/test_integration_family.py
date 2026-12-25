@@ -21,6 +21,7 @@ import os
 import pytest
 
 from datalic_db_core import (
+    KILL_MODE_CANCEL,
     SupportsLocks,
     SupportsSlowQueries,
 )
@@ -178,6 +179,13 @@ class TestCockroachDB:
                 # Native monitoring surface works.
                 running = await connector.get_running_queries()
                 assert isinstance(running, list)
+
+                # Cancelling a well-formed id that no longer exists is a
+                # clean False, not a broken query.
+                gone = await connector.kill_query(
+                    "17e1e69a2b3c4d5e0000000000000001", mode=KILL_MODE_CANCEL
+                )
+                assert gone is False
 
                 explain = await connector.explain("SELECT * FROM crdb_items")
                 assert explain.plan_text

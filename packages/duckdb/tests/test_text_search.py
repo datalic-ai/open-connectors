@@ -20,7 +20,6 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-import duckdb
 import pytest
 from datalic_db_core import (
     AccessDenied,
@@ -54,24 +53,24 @@ async def _connector(tmp_path: Path, *, indexed: bool) -> tuple[DuckDBConnector,
     """Seed a real DuckDB and return a connected driver plus its database name."""
     database = f"shop_{uuid.uuid4().hex[:6]}"
     path = str(tmp_path / f"{database}.duckdb")
-    seed = duckdb.connect(path)
-    seed.execute(
+    connector = DuckDBConnector({"database_type": "duckdb", "path": path, "database": database})
+    await connector.connect()
+    await connector.execute(
         f"CREATE TABLE {TABLE} ("
         "id INTEGER, subject VARCHAR, body VARCHAR, tenant VARCHAR, secret VARCHAR)"
     )
-    seed.execute(
+    await connector.execute(
         f"INSERT INTO {TABLE} VALUES "
         "(1, 'delivery was late', 'the parcel arrived three days late', 'acme', 'aaa-111'),"
         "(2, 'great service', 'everything arrived on time', 'acme', 'bbb-222'),"
         "(3, 'late again', 'late delivery for the second time', 'globex', 'ccc-333')"
     )
     if indexed:
-        seed.execute("INSTALL fts")
-        seed.execute("LOAD fts")
-        seed.execute(f"PRAGMA create_fts_index('{TABLE}', 'id', 'subject', 'body')")
-    seed.close()
-    connector = DuckDBConnector({"database_type": "duckdb", "path": path, "database": database})
-    await connector.connect()
+        await connector.execute("INSTALL fts")
+        await connector.execute("LOAD fts")
+        await connector.execute(
+            f"PRAGMA create_fts_index('{TABLE}', 'id', 'subject', 'body')"
+        )
     return connector, database
 
 

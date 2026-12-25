@@ -86,6 +86,16 @@ async def test_execute_wraps_with_cap_sort_and_offset():
     assert res.truncated and res.row_count == 2
 
 
+async def test_quoting_follows_the_dialect():
+    g, fg = conn()
+    await g.read_rows("orders", limit=5)
+    assert "FROM `orders` LIMIT 5" in fg.sent[-1]
+    p, fp = conn("postgresql")
+    await p.read_rows("orders", limit=5)
+    assert 'FROM "public"."orders" LIMIT 5' in fp.sent[-1]
+    assert "PostgreSQL" in p.authoring_guidance and "GoogleSQL" in g.authoring_guidance
+
+
 async def test_list_tables_shapes_and_view_detection():
     c, f = conn()
     f.on("FROM INFORMATION_SCHEMA.TABLES", ["s", "n", "t"],

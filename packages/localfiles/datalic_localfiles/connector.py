@@ -35,6 +35,7 @@ from datalic_duckdb.scoped import (
     unique_names,
 )
 
+from datalic_localfiles.authoring import AUTHORING_GUIDANCE
 from datalic_localfiles.read_guard import FAMILIES
 
 logger = logging.getLogger(__name__)
@@ -111,6 +112,7 @@ class LocalFilesConnector(ScopedFileConnector):
 
     database_type = "files"
     families = FAMILIES
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any]) -> None:
         super().__init__(config)

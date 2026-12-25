@@ -32,9 +32,13 @@ from datalic_db_core.read_only import (
     is_destructive_sql,
 )
 
+from datalic_dynamodb.writeback import DynamoDbWriteMixin
 
+from datalic_dynamodb.authoring import AUTHORING_GUIDANCE
 from datalic_dynamodb.access_policy import DynamoDbAccessPolicyMixin
+from datalic_dynamodb.prep import DynamoDbPrepMixin
 from datalic_dynamodb.objects import DynamoDBObjectDDLMixin, DynamoDBObjectListMixin
+from datalic_dynamodb.rowwrite import DynamodbRowWriteMixin
 
 
 logger = logging.getLogger(__name__)
@@ -75,13 +79,23 @@ def _sort_key(v: Any) -> tuple[int, Any]:
     return (2, str(v))
 
 
-class DynamoDBConnector(DynamoDBObjectListMixin, DynamoDBObjectDDLMixin, DynamoDbAccessPolicyMixin):
+class DynamoDBConnector(
+    DynamoDbWriteMixin,
+    DynamoDbPrepMixin,
+    DynamoDBObjectListMixin,
+    DynamoDBObjectDDLMixin,
+    DynamodbRowWriteMixin,
+    DynamoDbAccessPolicyMixin,
+):
     """Amazon DynamoDB connector with scan, query, and PartiQL."""
 
     database_type = "dynamodb"
+    # Query-writing note db-core hands the query author for this dialect
+    # (datalic_db_core.authoring_guidance); the text is this connector's.
+    authoring_guidance = AUTHORING_GUIDANCE
     # PartiQL for DynamoDB has no GROUP BY, COUNT, SUM or AVG: a query can only
-    # list items. query_aggregates() reads this so the caller fetches the
-    # listing and computes a count / total / breakdown itself, instead of
+    # list items. db-core's query_aggregates() reads this so the engine fetches
+    # the listing and computes a count / total / breakdown itself, instead of
     # showing the raw items as the answer to "how many … per …".
     query_aggregates = False
     # A DynamoDB object is a single table name — no database, no schema. The

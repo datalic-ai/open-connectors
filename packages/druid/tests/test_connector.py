@@ -14,7 +14,7 @@ import httpx
 import pytest
 from datalic_db_core.read_only import ReadOnlyViolationError
 
-from datalic_druid import DruidConnector, DruidQueryError
+from datalic_druid import CAPABILITIES, DruidConnector, DruidQueryError
 
 
 class FakeDruid:
@@ -219,6 +219,11 @@ async def test_introspect_scope_hides_system_schemas(conn, fake):
             [["INFORMATION_SCHEMA"], ["druid"], ["lookup"], ["sys"]])
     scope = await conn.introspect_scope()
     assert [d["name"] for d in scope["databases"]] == ["druid", "lookup"]
+
+
+def test_capabilities_and_authoring_hook():
+    assert CAPABILITIES.write is False and CAPABILITIES.explain is True
+    assert "__time" in DruidConnector.authoring_guidance
 
 
 def test_entry_point_registered():

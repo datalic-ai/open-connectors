@@ -12,9 +12,21 @@ from datalic_duckdb.capabilities import CAPABILITIES
 # Wire-compatible MotherDuck key (thin subclass; wrapper package
 # datalic-motherduck owns its entry point).
 from datalic_duckdb.motherduck import MotherDuckConnector
+from datalic_duckdb.ingest import (
+    ensure_schema,
+    drop_table,
+    describe_table,
+    ingest_csv,
+    ingest_parquet,
+)
 
 __all__ = [
     "DuckDBConnector",
     "MotherDuckConnector",
     "CAPABILITIES",
+    "ensure_schema",
+    "drop_table",
+    "describe_table",
+    "ingest_csv",
+    "ingest_parquet",
 ]

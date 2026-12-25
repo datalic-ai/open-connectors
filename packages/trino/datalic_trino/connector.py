@@ -42,6 +42,11 @@ from datalic_trino.objects import (
     TrinoObjectListMixin,
     TrinoObjectSearchMixin,
 )
+from datalic_trino.writeback import TrinoWriteMixin
+from datalic_trino.rowwrite import TrinoRowWriteMixin
+
+from datalic_trino.prep import TrinoPrepMixin
+from datalic_trino.prep_native import TrinoPrepNativeMixin
 
 
 logger = logging.getLogger(__name__)
@@ -55,7 +60,11 @@ class TrinoConnector(
     TrinoObjectListMixin,
     TrinoObjectDDLMixin,
     TrinoObjectSearchMixin,
+    TrinoWriteMixin,
+    TrinoRowWriteMixin,
     TrinoAccessPolicyMixin,
+    TrinoPrepMixin,
+    TrinoPrepNativeMixin,
 ):
     """Trino distributed SQL connector with explain, stats, sampling, and column stats."""
 

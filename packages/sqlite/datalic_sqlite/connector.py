@@ -40,7 +40,11 @@ from datalic_db_core import BaseSQLColumnStatsMixin, BaseSQLCohortMixin
 from datalic_sqlite.access_policy import SqliteAccessPolicyMixin
 from datalic_sqlite.text_search import SQLiteTextSearchMixin
 from datalic_sqlite.vector_search import SQLiteVectorSearchMixin
+from datalic_sqlite.writeback import SqliteWriteMixin
 
+from datalic_sqlite.prep import SqlitePrepMixin
+from datalic_sqlite.prep_native import SqlitePrepNativeMixin
+from datalic_sqlite.rowwrite import SqliteRowWriteMixin
 from datalic_sqlite.objects import (
     SQLiteObjectDDLMixin,
     SQLiteObjectListMixin,
@@ -53,6 +57,10 @@ logger = logging.getLogger(__name__)
 
 class SQLiteConnector(
     SqliteAccessPolicyMixin,
+    SqliteWriteMixin,
+    SqliteRowWriteMixin,
+    SqlitePrepMixin,
+    SqlitePrepNativeMixin,
     SQLiteObjectListMixin,
     SQLiteObjectDDLMixin,
     SQLiteObjectSearchMixin,
@@ -73,7 +81,7 @@ class SQLiteConnector(
     def __init__(self, config: dict[str, Any]) -> None:
         self.config = config
         self._path = config.get("database") or config.get("path", ":memory:")
-        self._read_only = True
+        self._read_only = config.get("read_only", True)
         self._conn: aiosqlite.Connection | None = None
 
     # --- Connection ---

@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 from datalic_cassandra import CassandraConnector, ScyllaDBConnector, assert_cql_read_only
+from datalic_cassandra.authoring import AUTHORING_GUIDANCE
 from datalic_cassandra.connector import CqlWriteRefused
 
 
@@ -159,6 +160,10 @@ def test_scylla_read_syntax_passes(cql: str) -> None:
 
 
 # --- authoring note ----------------------------------------------------------------
+
+def test_both_keys_carry_the_cql_authoring_note() -> None:
+    assert CassandraConnector.authoring_guidance == AUTHORING_GUIDANCE
+    assert ScyllaDBConnector.authoring_guidance == AUTHORING_GUIDANCE
 
 
 # --- live ----------------------------------------------------------------------------

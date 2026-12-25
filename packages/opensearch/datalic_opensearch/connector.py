@@ -16,6 +16,7 @@ from typing import Any, Dict, Mapping
 from opensearchpy import AsyncOpenSearch
 
 from datalic_opensearch.aggregations import aggregation_rows, aggregations_truncated, columns_of
+from datalic_opensearch.authoring import AUTHORING_GUIDANCE
 from datalic_db_core import (
     ColumnInfo,
     ColumnRole,
@@ -34,8 +35,10 @@ from datalic_db_core.read_only import (
     ReadOnlyViolationError,
 )
 
+from datalic_opensearch.writeback import OpenSearchWriteMixin
 
 from datalic_opensearch.access_policy import OpenSearchAccessPolicyMixin
+from datalic_opensearch.prep import OpenSearchPrepMixin
 from datalic_opensearch.vector_search import OpenSearchVectorSearchMixin
 from datalic_opensearch.hybrid_search import OpenSearchHybridSearchMixin
 from datalic_opensearch.objects import (
@@ -43,12 +46,16 @@ from datalic_opensearch.objects import (
     OpenSearchObjectListMixin,
     OpenSearchObjectSearchMixin,
 )
+from datalic_opensearch.rowwrite import OpensearchRowWriteMixin
 
 
 logger = logging.getLogger(__name__)
 
 
 class OpenSearchConnector(
+    OpenSearchWriteMixin,
+    OpensearchRowWriteMixin,
+    OpenSearchPrepMixin,
     OpenSearchObjectListMixin,
     OpenSearchObjectDDLMixin,
     OpenSearchObjectSearchMixin,
@@ -59,6 +66,9 @@ class OpenSearchConnector(
     """OpenSearch connector with search, aggregations, and cluster management."""
 
     database_type = "opensearch"
+    # Query-writing note db-core hands the query author for this dialect
+    # (datalic_db_core.authoring_guidance); the text is this connector's.
+    authoring_guidance = AUTHORING_GUIDANCE
     # An OpenSearch object is a single index name — no database, no schema.
     # The access policy keys a grant on the object name alone and rejects a
     # grant authored with a schema.

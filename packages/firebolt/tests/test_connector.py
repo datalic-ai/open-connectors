@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 from datalic_db_core.read_only import ReadOnlyViolationError
 
-from datalic_firebolt import FireboltConnector
+from datalic_firebolt import CAPABILITIES, FireboltConnector
 
 CFG = {
     "client_id": "id", "client_secret": "secret", "account_name": "acct",
@@ -259,6 +259,18 @@ async def test_analyze_column_honours_schema(conn, fake):
 async def test_introspect_scope(conn, fake):
     fake.on("information_schema.catalogs", ["c"], [("db",)])
     assert (await conn.introspect_scope())["databases"][0]["name"] == "db"
+
+
+def test_capabilities_authoring_and_entry_point():
+    from importlib.metadata import distribution
+
+    assert CAPABILITIES.write is False and CAPABILITIES.explain is True
+    assert "READ_PARQUET" in FireboltConnector.authoring_guidance
+    eps = [ep for ep in distribution("datalic-firebolt").entry_points
+           if ep.group == "datalic.connectors"]
+    assert [(e.name, e.value) for e in eps] == [
+        ("firebolt", "datalic_firebolt:FireboltConnector")
+    ]
 
 
 def test_module_import_does_not_import_sdk():

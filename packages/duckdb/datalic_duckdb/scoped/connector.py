@@ -57,6 +57,16 @@ from datalic_duckdb.scoped.guard import (
 
 logger = logging.getLogger(__name__)
 
+SCOPED_AUTHORING_GUIDANCE = (
+    "This connection is DuckDB SQL over a read-only catalog of files. Query "
+    "each object by its bare table name as listed (no schema qualifier unless "
+    "the listing shows one). Only SELECT / WITH / DESCRIBE / SUMMARIZE / "
+    "EXPLAIN are accepted; COPY, ATTACH, INSTALL, LOAD, SET and PRAGMA are "
+    "refused. File-reading table functions are accepted only with a literal "
+    "path inside the connection's configured roots; any other path or URL is "
+    "refused, so prefer the listed table names."
+)
+
 
 def _canonical_read_only_error(e: ReadOnlyQueryError) -> Exception:
     """The engine's canonical read-only error when the engine is installed.
@@ -88,6 +98,7 @@ class ScopedFileConnector(DuckDBAccessPolicyMixin, BaseSQLColumnStatsMixin):
     database_type = "files"
     #: File-function families user SQL may call directly (see guard).
     families: frozenset[str] = frozenset({"files"})
+    authoring_guidance = SCOPED_AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any]) -> None:
         self.config = dict(config or {})
@@ -514,4 +525,4 @@ class ScopedFileConnector(DuckDBAccessPolicyMixin, BaseSQLColumnStatsMixin):
         return await self._run(_run)
 
 
-__all__ = ["SCOPED_GOVERNED_DENIED_NAMESPACES", "ScopedFileConnector"]
+__all__ = ["SCOPED_AUTHORING_GUIDANCE", "SCOPED_GOVERNED_DENIED_NAMESPACES", "ScopedFileConnector"]

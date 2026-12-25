@@ -4,8 +4,12 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import Any
 
+import pytest
 
 from datalic_db_core import (
+    KILL_MODE_CANCEL,
+    KILL_MODE_TERMINATE,
+    SupportsKillQuery,
     SupportsLocks,
     SupportsRunningQueries,
     SupportsSlowQueries,
@@ -68,6 +72,7 @@ class TestCapabilityGating:
 
     def test_supported_flags_stay_on(self):
         assert COCKROACHDB_CAPABILITIES.running_queries is True
+        assert COCKROACHDB_CAPABILITIES.kill_query is True
         assert COCKROACHDB_CAPABILITIES.explain is True
 
     def test_slow_queries_isinstance_gate_false(self):
@@ -86,6 +91,7 @@ class TestCapabilityGating:
     def test_supported_protocols_still_pass(self):
         conn = CockroachDBConnector({"database": "test"})
         assert isinstance(conn, SupportsRunningQueries)
+        assert isinstance(conn, SupportsKillQuery)
 
     def test_get_slow_queries_marked_unimplemented(self):
         """The inherited method is overridden with None (the Protocol
@@ -105,3 +111,39 @@ class TestCapabilityGating:
         assert isinstance(conn, SupportsTableStats)
 
 
+class TestKillQuery:
+    def _connector(self, conn: _StubConn) -> CockroachDBConnector:
+        connector = CockroachDBConnector({"database": "test"})
+        connector._pool = _StubPool(conn)
+        return connector
+
+    def test_unknown_mode_raises(self):
+        connector = self._connector(_StubConn())
+        with pytest.raises(ValueError, match="unknown kill mode"):
+            _run(connector.kill_query("abcdef1234567890", mode="nuke"))
+
+    def test_malformed_query_id_raises(self):
+        connector = self._connector(_StubConn())
+        with pytest.raises(ValueError, match="query id"):
+            _run(connector.kill_query("1; DROP TABLE x", mode=KILL_MODE_CANCEL))
+
+    def test_cancel_uses_cancel_query(self):
+        stub = _StubConn()
+        connector = self._connector(stub)
+        ok = _run(connector.kill_query("17e1e69a2b3c4d5e", mode=KILL_MODE_CANCEL))
+        assert ok is True
+        assert stub.executed == ["CANCEL QUERY '17e1e69a2b3c4d5e'"]
+
+    def test_terminate_cancels_the_owning_session(self):
+        stub = _StubConn(fetchval_results=["169d1e69a2b3c4d5f00000000000001"])
+        connector = self._connector(stub)
+        ok = _run(connector.kill_query("17e1e69a2b3c4d5e", mode=KILL_MODE_TERMINATE))
+        assert ok is True
+        assert stub.executed == ["CANCEL SESSION '169d1e69a2b3c4d5f00000000000001'"]
+
+    def test_terminate_unknown_query_returns_false(self):
+        stub = _StubConn(fetchval_results=[None])
+        connector = self._connector(stub)
+        ok = _run(connector.kill_query("17e1e69a2b3c4d5e", mode=KILL_MODE_TERMINATE))
+        assert ok is False
+        assert stub.executed == []

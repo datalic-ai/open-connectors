@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 from datalic_tdengine import TDengineConnector, TDengineWriteRefused
+from datalic_tdengine.authoring import AUTHORING_GUIDANCE
 from datalic_tdengine.connector import ident, normal_type, plain
 
 
@@ -182,3 +183,7 @@ def test_helpers() -> None:
     assert plain(b"\x01") == "0x01"
 
 
+def test_authoring_guidance_is_structural() -> None:
+    assert TDengineConnector.authoring_guidance == AUTHORING_GUIDANCE
+    for token in ("warehouse", "revenue", "QoQ", "EMEA", "region"):
+        assert token not in AUTHORING_GUIDANCE

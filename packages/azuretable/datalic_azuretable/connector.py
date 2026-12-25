@@ -30,6 +30,7 @@ from typing import Any
 from datalic_azuretable.read_guard import validate_read as _read_only_guard
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse, normalize_type
 
+from datalic_azuretable.authoring import AUTHORING_GUIDANCE
 from datalic_azuretable.profile import profile_values
 from datalic_azuretable.read_guard import AzureTableWriteRefused, ReadRequest, check_filter, validate_read
 
@@ -177,6 +178,7 @@ class AzureTableConnector:
     #: This dialect's read guard; query text is checked with it before it reaches the connection.
     read_only_guard = staticmethod(_read_only_guard)
     OBJECT_REF_LEVELS = 1  # table (the account is the connection)
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any], client: Any = None) -> None:
         self.config = dict(config)

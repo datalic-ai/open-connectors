@@ -43,6 +43,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_teradata.authoring import AUTHORING_GUIDANCE
 from datalic_teradata.read_guard import (
     SQL_DIALECT,
     TeradataStatement,
@@ -134,6 +135,8 @@ class TeradataConnector(BaseSQLColumnStatsMixin):
     """Teradata Vantage — read-only by construction."""
 
     database_type = "teradata"
+    # Query-writing note for the model (datalic_db_core.authoring_guidance).
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

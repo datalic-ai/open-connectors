@@ -38,6 +38,7 @@ from datalic_duckdb.scoped import (
 from datalic_objectstore.lake_storage import lake_storage, location_root
 from datalic_objectstore.providers import make_provider, provider_for_scheme
 
+from datalic_delta.authoring import AUTHORING_GUIDANCE
 from datalic_delta.read_guard import FAMILIES
 
 logger = logging.getLogger(__name__)
@@ -102,6 +103,7 @@ class DeltaConnector(ScopedFileConnector):
 
     database_type = "delta"
     families = FAMILIES
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any]) -> None:
         super().__init__(config)

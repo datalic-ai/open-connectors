@@ -26,6 +26,7 @@ from datalic_db_core import (
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
 from datalic_saphana import CAPABILITIES, SapHanaConnector
+from datalic_saphana.authoring import AUTHORING_GUIDANCE
 from datalic_saphana.session import READ_ONLY_TRANSACTION_SQL, HanaSession
 
 from .fakes import FakeSession
@@ -254,3 +255,11 @@ class TestAnalyzeColumn:
         assert s.calls == []
 
 
+class TestAuthoring:
+    def test_connector_exposes_guidance(self):
+        assert SapHanaConnector.authoring_guidance == AUTHORING_GUIDANCE
+
+    def test_guidance_is_brain_not_cage(self):
+        for token in ("QoQ", "MoM", "YoY", "EMEA", "APAC", "revenue", "customer",
+                      "region", "§", "per doc", "bug-"):
+            assert token not in AUTHORING_GUIDANCE

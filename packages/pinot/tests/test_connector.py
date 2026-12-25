@@ -14,7 +14,7 @@ import httpx
 import pytest
 from datalic_db_core.read_only import ReadOnlyViolationError
 
-from datalic_pinot import PinotConnector, PinotQueryError
+from datalic_pinot import CAPABILITIES, PinotConnector, PinotQueryError
 from datalic_pinot.connector import pinot_sql_type, schema_columns
 
 SCHEMA = {
@@ -270,6 +270,11 @@ async def test_introspect_scope(conn, fake):
     fake.databases = ["default", "sales"]
     scope = await conn.introspect_scope()
     assert [d["name"] for d in scope["databases"]] == ["default", "sales"]
+
+
+def test_capabilities_and_authoring_hook():
+    assert CAPABILITIES.write is False and CAPABILITIES.paging is True
+    assert "LIMIT" in PinotConnector.authoring_guidance
 
 
 def test_entry_point_registered():

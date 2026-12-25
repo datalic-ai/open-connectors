@@ -33,6 +33,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_timestream.authoring import AUTHORING_GUIDANCE
 from datalic_timestream.read_guard import enforce_timestream_read_only, raise_if_not_read_only
 
 logger = logging.getLogger(__name__)
@@ -99,9 +100,10 @@ class TimestreamConnector(BaseSQLColumnStatsMixin):
     """Read-only Amazon Timestream for LiveAnalytics connector (one region)."""
 
     database_type = "timestream"
+    authoring_guidance = AUTHORING_GUIDANCE
     #: Timestream SQL has duration literals (``ago(15m)``) and ``measure_value::double`` that a
-    #: plain Trino parse refuses; this guard reads them. Callers use it through
-    #: ``enforce_read_only_native`` instead of parsing the text themselves.
+    #: plain Trino parse refuses; the app and the SDK reach this guard (which reads them)
+    #: through db-core's ``enforce_read_only_native`` instead of parsing the text themselves.
     read_only_guard = staticmethod(enforce_timestream_read_only)
 
     def __init__(self, config: dict[str, Any] | None = None, *, client: Any = None,

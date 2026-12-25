@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from datalic_kdb import KdbConnector, QQueryRefused
+from datalic_kdb.authoring import AUTHORING_GUIDANCE
 from datalic_kdb.connector import plain, q_type, to_rows
 
 META = {"c": ["ts", "warehouse", "zone", "temperature", "tags"], "t": ["p", "s", "s", "f", "S"],
@@ -163,6 +164,15 @@ def test_helpers() -> None:
     assert to_rows({"a": [1, 2], "b": ["x", "y"]}) == [{"a": 1, "b": "x"}, {"a": 2, "b": "y"}]
     assert to_rows({"k": 1}) == [{"key": "k", "value": 1}]
     assert to_rows([1, 2]) == [{"value": 1}, {"value": 2}] and to_rows(5) == [{"value": 5}]
+
+
+def test_authoring_guidance_is_structural_and_its_example_passes_the_guard() -> None:
+    assert KdbConnector.authoring_guidance == AUTHORING_GUIDANCE
+    for token in ("warehouse", "revenue", "QoQ", "EMEA", "region"):
+        assert token not in AUTHORING_GUIDANCE
+    concrete = ("select a:avg v by b:5 xbar ts from t where s=`x, ts within "
+                "2026.01.31D09:30:00.000 2026.01.31D10:00:00.000")
+    assert assert_ok(concrete)
 
 
 def assert_ok(q: str) -> str:

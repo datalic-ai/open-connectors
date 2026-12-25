@@ -124,3 +124,18 @@ def test_read_only_is_the_default():
     assert make_connector().read_only is True
 
 
+def test_add_works_when_read_only_disabled():
+    connector = make_connector(read_only=False)
+    resp = _run(connector.execute({
+        "collection": "articles", "op": "add",
+        "ids": ["a4"], "embeddings": [[0.0, 0.0, 1.0, 0.0]],
+        "metadatas": [{"topic": "caching"}], "documents": ["Cache warm-up."],
+    }))
+    assert resp.rows == [{"op": "add", "count": 1}]
+    assert connector._client.get_collection("articles").count() == 4
+
+
+def test_unfiltered_delete_refused_even_when_writable():
+    connector = make_connector(read_only=False)
+    with pytest.raises(ValueError, match="refused"):
+        _run(connector.execute({"collection": "articles", "op": "delete"}))

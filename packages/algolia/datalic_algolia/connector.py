@@ -45,6 +45,7 @@ from datalic_db_core import (
     normalize_type,
 )
 
+from datalic_algolia.authoring import AUTHORING_GUIDANCE
 from datalic_algolia.facets import columns_of, facet_hit_rows, facet_rows
 from datalic_algolia.read_guard import (
     check_endpoint,
@@ -78,6 +79,7 @@ class AlgoliaConnector:
     """Read-only Algolia connector: search, browse, facets."""
 
     database_type = "algolia"
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is a bare index name — no database, no schema.
     OBJECT_REF_LEVELS = 1
 

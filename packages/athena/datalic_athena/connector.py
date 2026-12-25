@@ -21,6 +21,8 @@ from datalic_db_core import (
     ColumnInfo,
     DatabaseStats,
     ExplainResult,
+    KILL_MODES,
+    KILL_MODE_TERMINATE,
     QueryResponse,
     RunningQuery,
     SchemaResponse,
@@ -533,6 +535,18 @@ class AthenaConnector(
             ))
         return out
 
+    async def kill_query(self, pid: str, mode: str = KILL_MODE_TERMINATE) -> bool:
+        """Stop a query execution by id (``StopQueryExecution``).
+
+        Athena has a single stop semantic — the execution is cancelled and
+        stops billing. Both ``cancel`` and ``terminate`` map to it; an
+        unknown mode raises instead of silently defaulting.
+        """
+        if mode not in KILL_MODES:
+            raise ValueError(f"unknown kill mode: {mode}")
+        await self.connect()
+        await self._athena.stop_query_execution(QueryExecutionId=pid)
+        return True
 
     # --- Sample ---
 

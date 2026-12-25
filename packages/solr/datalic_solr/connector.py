@@ -43,6 +43,7 @@ from datalic_solr.aggregations import (
     json_facet_rows,
     stats_rows,
 )
+from datalic_solr.authoring import AUTHORING_GUIDANCE
 from datalic_solr.filters import compile_filter
 from datalic_solr.read_guard import check_collection_name, check_endpoint, validate_query
 
@@ -84,9 +85,10 @@ class SolrConnector:
     """Read-only Solr connector: search, JSON facets, stats, dense-vector kNN."""
 
     database_type = "solr"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is a bare collection / core name — no database, no schema.
     OBJECT_REF_LEVELS = 1
 

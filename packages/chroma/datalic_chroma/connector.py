@@ -41,7 +41,7 @@ import asyncio
 import json
 import logging
 import time
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 import chromadb
 
@@ -143,8 +143,8 @@ class ChromaConnector(
 
     @property
     def read_only(self) -> bool:
-        """Always: write ops are refused."""
-        return True
+        """Write ops are refused unless the connection opts out explicitly."""
+        return bool(self.config.get("read_only", True))
 
     async def connect(self) -> None:
         if self._client is not None:
@@ -344,7 +344,7 @@ class ChromaConnector(
                 f"unknown op: {op!r} — valid ops: {', '.join(VALID_OPS)}"
             )
 
-        if op in WRITE_OPS:
+        if op in WRITE_OPS and self.read_only:
             raise ReadOnlyViolationError(READ_ONLY_ERROR_MSG)
 
         col = await self._collection(collection)
@@ -359,6 +359,8 @@ class ChromaConnector(
             rows, score_kind = [{"count": n}], None
         elif op == "peek":
             rows, score_kind = await self._op_peek(col, q), None
+        elif op in WRITE_OPS:
+            rows, score_kind = await self._op_write(col, op, q), None
         else:  # pragma: no cover — op membership fully checked above
             raise ValueError(f"unknown op: {op!r} — valid ops: {', '.join(VALID_OPS)}")
         elapsed = int((time.perf_counter() - start) * 1000)
@@ -470,6 +472,34 @@ class ChromaConnector(
             embeddings=_as_list(result.get("embeddings")) if want_embeddings else None,
         )
 
+    async def _op_write(self, col: Any, op: str, q: dict[str, Any]) -> list[dict[str, Any]]:
+        """add / update / upsert / delete — only reachable when read_only is off."""
+        if op == "delete":
+            ids = q.get("ids")
+            where = q.get("where")
+            if not ids and not where:
+                raise ValueError(
+                    "the 'delete' op needs 'ids' or 'where' — deleting an "
+                    "entire collection unfiltered is refused"
+                )
+            await asyncio.to_thread(
+                col.delete, ids=ids or None, where=where or None,
+                where_document=q.get("where_document") or None,
+            )
+            return [{"op": "delete", "acknowledged": True}]
+
+        ids = q.get("ids")
+        if not ids:
+            raise ValueError(f"the '{op}' op needs 'ids'")
+        fn: Callable[..., Any] = getattr(col, op)
+        await asyncio.to_thread(
+            fn,
+            ids=ids,
+            embeddings=q.get("embeddings"),
+            metadatas=q.get("metadatas"),
+            documents=q.get("documents"),
+        )
+        return [{"op": op, "count": len(ids)}]
 
     # --- SupportsVectorSearch ---
 

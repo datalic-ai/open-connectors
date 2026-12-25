@@ -47,6 +47,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_qdrant.authoring import AUTHORING_GUIDANCE
 from datalic_qdrant.access_policy import QdrantAccessPolicyMixin
 from datalic_qdrant.vector_search import QdrantVectorSearchMixin
 
@@ -110,10 +111,14 @@ class QdrantConnector(QdrantVectorSearchMixin, QdrantAccessPolicyMixin):
     counts, and point retrieval, normalized to QueryResponse."""
 
     database_type = "qdrant"
+    # Query-writing note db-core hands the query author for this dialect
+    # (datalic_db_core.authoring_guidance); the text is this connector's.
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any]) -> None:
         self.config = config
         self._client: AsyncQdrantClient | None = None
+        self._allow_writes = bool(config.get("allow_writes", False))
 
     # --- Connection ---
 
@@ -327,7 +332,13 @@ class QdrantConnector(QdrantVectorSearchMixin, QdrantAccessPolicyMixin):
             raise ValueError(_QDRANT_OP_REQUIRED_MSG)
 
         if op in _WRITE_OPS:
-            raise ReadOnlyViolationError(READ_ONLY_ERROR_MSG)
+            if not self._allow_writes:
+                raise ReadOnlyViolationError(READ_ONLY_ERROR_MSG)
+            raise NotImplementedError(
+                f"Qdrant write op {op!r}: writes are not implemented in this "
+                f"connector version — it is read-only even with "
+                f"allow_writes set"
+            )
         if op not in _READ_OPS:
             raise ValueError(
                 f"unknown op: {op!r} (expected one of "

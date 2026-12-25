@@ -154,8 +154,8 @@ class MilvusConnector(
 
     @property
     def read_only(self) -> bool:
-        """Always: write ops are refused."""
-        return True
+        """Write ops are refused unless the connection opts out explicitly."""
+        return bool(self.config.get("read_only", True))
 
     async def connect(self) -> None:
         if self._client is not None:
@@ -424,7 +424,7 @@ class MilvusConnector(
                 f"unknown op: {op!r} — valid ops: {', '.join(VALID_OPS)}"
             )
 
-        if op in WRITE_OPS:
+        if op in WRITE_OPS and self.read_only:
             raise ReadOnlyViolationError(READ_ONLY_ERROR_MSG)
 
         if op in READ_OPS:
@@ -442,6 +442,8 @@ class MilvusConnector(
             rows = await self._op_get(collection, q)
         elif op == "count":
             rows = await self._op_count(collection, q)
+        elif op in WRITE_OPS:
+            rows = await self._op_write(collection, op, q)
         else:  # pragma: no cover — op membership fully checked above
             raise ValueError(f"unknown op: {op!r} — valid ops: {', '.join(VALID_OPS)}")
         elapsed = int((time.perf_counter() - start) * 1000)
@@ -657,6 +659,42 @@ class MilvusConnector(
             count = int(first.get("count(*)") or 0)
         return [{"count": count}]
 
+    async def _op_write(
+        self, collection: str, op: str, q: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        """insert / upsert / delete — only reachable when read_only is off."""
+        partitions = self._partitions_arg(q)
+        partition_name = partitions[0] if partitions else q.get("partition")
+
+        if op == "delete":
+            ids = q.get("ids")
+            expr = self._compile_filter_arg(q.get("filter"))
+            if not ids and not expr:
+                raise ValueError(
+                    "the 'delete' op needs 'ids' or 'filter' — deleting an "
+                    "entire collection unfiltered is refused"
+                )
+            kwargs: dict[str, Any] = {"collection_name": collection}
+            if ids:
+                kwargs["ids"] = ids
+            if expr:
+                kwargs["filter"] = expr
+            if partition_name:
+                kwargs["partition_name"] = partition_name
+            result = await asyncio.to_thread(self._client.delete, **kwargs)
+            deleted = (result or {}).get("delete_count")
+            return [{"op": "delete", "delete_count": deleted}]
+
+        data = q.get("data")
+        if not data:
+            raise ValueError(f"the '{op}' op needs 'data' (list of entity dicts)")
+        fn = self._client.insert if op == "insert" else self._client.upsert
+        kwargs = {"collection_name": collection, "data": data}
+        if partition_name:
+            kwargs["partition_name"] = partition_name
+        result = await asyncio.to_thread(fn, **kwargs)
+        count = (result or {}).get(f"{op}_count", len(data))
+        return [{"op": op, "count": count}]
 
     # --- SupportsVectorSearch ---
 

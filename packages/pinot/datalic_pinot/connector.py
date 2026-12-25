@@ -57,6 +57,7 @@ from datalic_db_core import (
 from datalic_db_core.read_guard import ReadOnlyQueryError, statement_has_row_limit
 from datalic_db_core.security import validate_identifier
 
+from datalic_pinot.authoring import AUTHORING_GUIDANCE
 from datalic_pinot.read_guard import enforce_pinot_read_only
 
 
@@ -127,6 +128,7 @@ class PinotConnector(BaseSQLColumnStatsMixin):
     """Read-only Pinot connector (broker SQL + controller metadata)."""
 
     database_type = "pinot"
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self, config: dict[str, Any], *, transport: httpx.AsyncBaseTransport | None = None,

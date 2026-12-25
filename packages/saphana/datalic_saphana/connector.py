@@ -39,6 +39,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_saphana.authoring import AUTHORING_GUIDANCE
 from datalic_saphana.read_guard import (
     HanaStatement,
     enforce_hana_read_only,
@@ -113,6 +114,8 @@ class SapHanaConnector(BaseSQLColumnStatsMixin):
     """SAP HANA — read-only by construction."""
 
     database_type = "saphana"
+    # Query-writing note for the model (datalic_db_core.authoring_guidance).
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

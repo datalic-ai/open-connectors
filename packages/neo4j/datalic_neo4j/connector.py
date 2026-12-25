@@ -34,9 +34,12 @@ from datalic_db_core.read_only import (
 )
 
 from datalic_neo4j.read_guard import enforce_cypher_read_only
+from datalic_neo4j.writeback import Neo4jWriteMixin
 
 from datalic_neo4j.access_policy import Neo4jAccessPolicyMixin
 from datalic_neo4j.vector_search import Neo4jVectorSearchMixin
+from datalic_neo4j.prep import Neo4jPrepMixin
+from datalic_neo4j.rowwrite import Neo4jRowWriteMixin
 from datalic_neo4j.objects import (
     Neo4jObjectDDLMixin,
     Neo4jObjectListMixin,
@@ -51,6 +54,9 @@ _LABEL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 class Neo4jConnector(
+    Neo4jWriteMixin,
+    Neo4jRowWriteMixin,
+    Neo4jPrepMixin,
     Neo4jObjectListMixin,
     Neo4jObjectDDLMixin,
     Neo4jObjectSearchMixin,

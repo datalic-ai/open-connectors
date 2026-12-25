@@ -27,6 +27,7 @@ from typing import Any
 from datalic_hbase.read_guard import validate_read as _read_only_guard
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse, normalize_type
 
+from datalic_hbase.authoring import AUTHORING_GUIDANCE
 from datalic_hbase.profile import as_number, decode_bytes, profile_values
 from datalic_hbase.read_guard import HBaseWriteRefused, ReadRequest, validate_read
 
@@ -152,6 +153,7 @@ class HBaseConnector:
     #: before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
     OBJECT_REF_LEVELS = 2  # namespace:table
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any], client: Any = None) -> None:
         self.config = dict(config)

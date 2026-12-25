@@ -2,7 +2,7 @@
 
 Reads PostgreSQL with `asyncpg`: queries, tables and columns, indexes, constraints, query plans, running and slow queries, column statistics, and pgvector search. The package also has classes for databases that speak the PostgreSQL protocol, such as TimescaleDB, CockroachDB, Supabase, Neon and YugabyteDB.
 
-**It only reads.** The statement is parsed and refused unless it is a single read. It also refuses functions with side effects, such as `pg_terminate_backend`. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads.** The statement is parsed and refused unless it is a single read. It also refuses functions with side effects, such as `pg_terminate_backend`. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -43,6 +43,15 @@ the example uses.
 | `schema` | Schema to list; `public` by default |
 | `ssl`, `ssl_ca` | TLS settings |
 | `min_pool_size`, `max_pool_size`, `command_timeout` | Connection pool |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
+- `kill_query` stops a running query or session.
 
 ## Policy-Scoped Execution
 

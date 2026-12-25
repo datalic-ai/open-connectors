@@ -26,6 +26,7 @@ from datalic_db_core import (
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
 from datalic_db2 import CAPABILITIES, Db2Connector
+from datalic_db2.authoring import AUTHORING_GUIDANCE
 from datalic_db2.connector import fold_ident, quote_ident
 from datalic_db2.session import build_connection_string
 
@@ -307,3 +308,12 @@ class TestAnalyzeColumn:
         assert s.calls == []
 
 
+class TestAuthoring:
+    def test_connector_exposes_guidance(self):
+        assert Db2Connector.authoring_guidance == AUTHORING_GUIDANCE
+
+    def test_guidance_is_brain_not_cage(self):
+        """Prompt text must stay free of business-domain vocabulary and doc references."""
+        for token in ("QoQ", "MoM", "YoY", "EMEA", "APAC", "revenue", "customer",
+                      "region", "§", "per doc", "bug-"):
+            assert token not in AUTHORING_GUIDANCE

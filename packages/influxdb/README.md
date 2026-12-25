@@ -2,7 +2,7 @@
 
 Flux query connector with bucket management.
 
-**It only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
+**`execute` only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
 rights: that is the protection that does not depend on this code.
 
 ## Use
@@ -21,6 +21,12 @@ Registered as: `influxdb`.
 ## Settings
 
 The settings the code reads: `bucket`, `org`, `timeout`, `token`, `url`.
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
 
 ## Access policies (governed reads)
 

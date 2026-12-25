@@ -48,6 +48,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_firebolt.authoring import AUTHORING_GUIDANCE
 from datalic_firebolt.read_guard import raise_if_not_read_only
 
 
@@ -79,6 +80,7 @@ class FireboltConnector(BaseSQLColumnStatsMixin):
     """Read-only Firebolt connector (one database + engine per connection)."""
 
     database_type = "firebolt"
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

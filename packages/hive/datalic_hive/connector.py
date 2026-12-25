@@ -57,6 +57,11 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_hive.authoring import (
+    HIVE_AUTHORING_GUIDANCE,
+    IMPALA_AUTHORING_GUIDANCE,
+    SPARK_AUTHORING_GUIDANCE,
+)
 from datalic_hive.read_guard import raise_if_not_read_only
 
 
@@ -82,6 +87,7 @@ class HiveConnector(BaseSQLColumnStatsMixin):
 
     database_type = "hive"
     product_name = "Apache Hive"
+    authoring_guidance = HIVE_AUTHORING_GUIDANCE
     default_port = 10000
     default_catalog = "hive"
     #: True when the dialect refuses OFFSET without ORDER BY (Impala); paging then orders by column 1.
@@ -629,6 +635,7 @@ class SparkConnector(HiveConnector):
 
     database_type = "spark"
     product_name = "Apache Spark"
+    authoring_guidance = SPARK_AUTHORING_GUIDANCE
     default_catalog = "spark_catalog"
 
     @classmethod
@@ -688,6 +695,7 @@ class ImpalaConnector(HiveConnector):
 
     database_type = "impala"
     product_name = "Apache Impala"
+    authoring_guidance = IMPALA_AUTHORING_GUIDANCE
     default_port = 21050
     default_catalog = "impala"
     _offset_needs_order = True

@@ -22,8 +22,8 @@ class TestCapabilities:
     def test_validate_query_enabled(self):
         assert CAPABILITIES.validate_query is True
 
-    def test_it_does_not_write(self):
-        assert CAPABILITIES.write is False
+    def test_write_enabled(self):
+        assert CAPABILITIES.write is True
 
     def test_explain_disabled(self):
         assert CAPABILITIES.explain is False

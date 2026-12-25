@@ -57,6 +57,19 @@ AUTH_MODES: dict[str, str | None] = {
 
 _ROW_NUMBER_COL = "__datalic_rn"
 
+#: Query-writing note for the model authoring T-SQL against these services
+#: (exposed as ``authoring_guidance``; structure only, no business vocabulary).
+AZURE_SQL_AUTHORING_GUIDANCE = (
+    "Write ONE T-SQL SELECT statement. Quote identifiers with square brackets "
+    "([<schema>].[<table>]). Cap rows with SELECT TOP (<n>) — there is no LIMIT, "
+    "and OFFSET ... FETCH is not available on Synapse dedicated pools. Use "
+    "COUNT_BIG(*) for large counts, STDEV / STDEVP for standard deviation, "
+    "DATETRUNC or DATEADD/DATEDIFF for time buckets, and CAST(... AS NVARCHAR(4000)) "
+    "for text. Read-only: DML/DDL, EXEC, SELECT ... INTO and OPENROWSET / "
+    "OPENQUERY / OPENDATASOURCE are refused — read lake data through the views "
+    "or external tables that exist in the database."
+)
+
 
 def _odbc_value(value: str) -> str:
     """Brace-quote an ODBC attribute value so ``;`` / ``}`` cannot inject keys."""
@@ -70,6 +83,7 @@ class _AzureSqlMixin:
     allowed_auth: frozenset[str] = frozenset(AUTH_MODES)
     default_auth: str = "entra_service_principal"
     service_label: str = "Azure SQL"
+    authoring_guidance: str = AZURE_SQL_AUTHORING_GUIDANCE
 
     config: dict[str, Any]
 
@@ -328,4 +342,4 @@ class FabricConnector(_AzureSqlMixin, SQLServerConnector):
         return ExplainResult(plan_text="\n".join(str(r[0]) for r in rows) if rows else "")
 
 
-__all__ = ["AUTH_MODES", "FabricConnector", "SynapseConnector"]
+__all__ = ["AUTH_MODES", "AZURE_SQL_AUTHORING_GUIDANCE", "FabricConnector", "SynapseConnector"]

@@ -266,3 +266,16 @@ async def test_non_string_query_raises():
         await c.execute({"find": "orders"})
 
 
+class TestKillQuery:
+    @pytest.mark.asyncio
+    async def test_stop_query_execution_called(self):
+        fake = FakeAthena()
+        c = _connector(fake)
+        assert await c.kill_query("qid-9", mode="cancel") is True
+        assert fake.stop_calls == [{"QueryExecutionId": "qid-9"}]
+
+    @pytest.mark.asyncio
+    async def test_unknown_mode_raises(self):
+        c = _connector(FakeAthena())
+        with pytest.raises(ValueError, match="unknown kill mode"):
+            await c.kill_query("qid-9", mode="obliterate")

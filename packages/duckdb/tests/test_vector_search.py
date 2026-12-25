@@ -28,7 +28,6 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-import duckdb
 import pytest
 from datalic_db_core import (
     AccessDenied,
@@ -68,13 +67,16 @@ async def _connector(tmp_path: Path) -> tuple[DuckDBConnector, str]:
     """Seed a real DuckDB with embedded rows and return a connected driver."""
     database = f"shop_{uuid.uuid4().hex[:6]}"
     path = str(tmp_path / f"{database}.duckdb")
-    seed = duckdb.connect(path)
-    seed.execute(
+    connector = DuckDBConnector(
+        {"database_type": "duckdb", "path": path, "database": database}
+    )
+    await connector.connect()
+    await connector.execute(
         f"CREATE TABLE {TABLE} ("
         "id INTEGER, body VARCHAR, tenant VARCHAR, secret VARCHAR, "
         "embedding FLOAT[2])"
     )
-    seed.execute(
+    await connector.execute(
         f"INSERT INTO {TABLE} VALUES "
         # Row 1 is about delivery and never uses the word.
         "(1, 'my parcel took three days longer than promised', 'acme', 'aaa-111', [0.99, 0.14]),"
@@ -83,11 +85,6 @@ async def _connector(tmp_path: Path) -> tuple[DuckDBConnector, str]:
         # Row 3 is about delivery, for a different tenant.
         "(3, 'the courier never turned up', 'globex', 'ccc-333', [0.95, 0.30])"
     )
-    seed.close()
-    connector = DuckDBConnector(
-        {"database_type": "duckdb", "path": path, "database": database}
-    )
-    await connector.connect()
     return connector, database
 
 

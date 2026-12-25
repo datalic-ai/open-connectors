@@ -2,7 +2,7 @@
 
 Reads a SQLite file with `aiosqlite`: queries, tables and columns, indexes, query plans, column statistics and text search.
 
-**It only reads.** The statement is parsed and refused unless it is a single read, and the file is always opened read-only. Also connect with a database user that has read-only rights: that is the protection that
+**`execute` only reads by default.** The statement is parsed and refused unless it is a single read, and the file is opened read-only. Also connect with a database user that has read-only rights: that is the protection that
 does not depend on this code.
 
 ## Example
@@ -38,6 +38,16 @@ the example uses.
 | Setting | Meaning |
 |---|---|
 | `path` | The database file |
+| `read_only` | `True` by default |
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `execute` runs writes too when you set `read_only` to `False`. The default is `True`.
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Policy-Scoped Execution
 

@@ -20,7 +20,7 @@ class TestCapabilities:
         assert CAPABILITIES.explain is False
         assert CAPABILITIES.ddl is False
         assert CAPABILITIES.slow_queries is False
-        assert CAPABILITIES.write is False
+        assert CAPABILITIES.write is True  # SupportsRowWrite editable-grid row writes
 
 
 class TestProtocolCompliance:

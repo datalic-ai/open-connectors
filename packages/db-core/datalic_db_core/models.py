@@ -170,6 +170,49 @@ class ConstraintInfo:
     extra: dict[str, Any] | None = None  # dialect-specific (deferrable, validated, …)
 
 
+# Row-write kind tokens — the cross-process vocabulary for an editable-grid
+# edit. Defined once here and imported by the drivers, the engine endpoint, and
+# the UI; a dialect never hardcodes the string in two places.
+ROW_WRITE_UPDATE = "update"
+ROW_WRITE_INSERT = "insert"
+ROW_WRITE_DELETE = "delete"
+ROW_WRITE_KINDS = (ROW_WRITE_UPDATE, ROW_WRITE_INSERT, ROW_WRITE_DELETE)
+
+
+@dataclass
+class RowEdit:
+    """One editable-grid change to a single row.
+
+    ``kind`` is one of :data:`ROW_WRITE_KINDS`. ``pk`` identifies the row for an
+    update/delete (column→value of the primary key); ``values`` carries the new
+    column values for an update/insert. An update/delete with an empty ``pk`` is
+    a programming error the driver must refuse — never run an unfiltered
+    UPDATE/DELETE.
+    """
+
+    table: str
+    kind: str
+    schema: str | None = None
+    pk: dict[str, Any] = field(default_factory=dict)
+    values: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class RowWritePreview:
+    """The statement an editable-grid commit will run, for confirmation.
+
+    ``sql`` is the parameterized statement (placeholders, not interpolated
+    values) and ``params`` are the bound values in order — so the UI can show
+    exactly what will execute and the same shape runs verbatim on commit. No
+    value is ever string-interpolated into ``sql`` (injection-safe).
+    """
+
+    sql: str
+    params: list[Any] = field(default_factory=list)
+    kind: str = ROW_WRITE_UPDATE
+    table: str = ""
+
+
 @dataclass
 class ColumnStats:
     """Per-column statistics — cardinality, nulls, distribution, range."""
@@ -247,3 +290,12 @@ class LockInfo:
     extra: dict[str, Any] | None = None  # dialect-specific
 
 
+# Kill-session mode tokens — the cross-process vocabulary for how to stop a
+# running session. ``cancel`` aborts the session's current statement but keeps
+# the connection alive (Postgres ``pg_cancel_backend``); ``terminate`` kills the
+# whole backend/connection (``pg_terminate_backend``). Defined once here and
+# imported by the driver, the engine endpoint, and the UI; a dialect
+# never hardcodes the string in two places.
+KILL_MODE_CANCEL = "cancel"
+KILL_MODE_TERMINATE = "terminate"
+KILL_MODES = (KILL_MODE_CANCEL, KILL_MODE_TERMINATE)

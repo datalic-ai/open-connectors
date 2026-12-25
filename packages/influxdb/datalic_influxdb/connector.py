@@ -30,8 +30,11 @@ from datalic_db_core.read_only import (
     ReadOnlyViolationError,
 )
 
+from datalic_influxdb.writeback import InfluxDbWriteMixin
 
+from datalic_influxdb.authoring import AUTHORING_GUIDANCE
 from datalic_influxdb.access_policy import InfluxAccessPolicyMixin
+from datalic_influxdb.prep import InfluxDbPrepMixin
 from datalic_influxdb.objects import (
     InfluxDBObjectListMixin,
     InfluxDBObjectDDLMixin,
@@ -43,7 +46,9 @@ logger = logging.getLogger(__name__)
 
 
 class InfluxDBConnector(
+    InfluxDbWriteMixin,
     InfluxAccessPolicyMixin,
+    InfluxDbPrepMixin,
     InfluxDBObjectListMixin,
     InfluxDBObjectDDLMixin,
     InfluxDBObjectSearchMixin,
@@ -51,6 +56,9 @@ class InfluxDBConnector(
     """InfluxDB connector with Flux query language support."""
 
     database_type = "influxdb"
+    # Query-writing note db-core hands the query author for this dialect
+    # (datalic_db_core.authoring_guidance); the text is this connector's.
+    authoring_guidance = AUTHORING_GUIDANCE
     # The Flux / InfluxQL read guard db-core dispatches to for this dialect
     # (datalic_db_core.enforce_read_only_native); the vocabulary is this package's.
     read_only_guard = staticmethod(enforce_read_only_influx)

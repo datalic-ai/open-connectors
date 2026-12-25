@@ -35,6 +35,7 @@ from datalic_db_core import (
     normalize_type,
 )
 
+from datalic_typesense.authoring import AUTHORING_GUIDANCE
 from datalic_typesense.facets import columns_of, facet_rows, group_rows
 from datalic_typesense.filters import compile_filter
 from datalic_typesense.read_guard import (
@@ -72,9 +73,10 @@ class TypesenseConnector:
     """Read-only Typesense connector: search, facets, groups, vector search."""
 
     database_type = "typesense"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     # An object is a bare collection name — no database, no schema.
     OBJECT_REF_LEVELS = 1
 

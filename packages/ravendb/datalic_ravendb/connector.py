@@ -37,6 +37,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
+from datalic_ravendb.authoring import AUTHORING_GUIDANCE
 from datalic_ravendb.read_guard import (
     RqlStatement,
     enforce_read_only_rql,
@@ -82,9 +83,11 @@ class RavenDBConnector:
     """Read-only RavenDB connector: RQL reads, stats, column profiling."""
 
     database_type = "ravendb"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    # Query-writing note db-core hands the query author for this dialect.
+    authoring_guidance = AUTHORING_GUIDANCE
     # database.collection — RavenDB has no schema level.
     OBJECT_REF_LEVELS = 2
 

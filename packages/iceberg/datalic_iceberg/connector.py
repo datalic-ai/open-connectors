@@ -44,6 +44,7 @@ from datalic_duckdb.scoped import (
 )
 from datalic_objectstore.lake_storage import lake_storage
 
+from datalic_iceberg.authoring import AUTHORING_GUIDANCE
 from datalic_iceberg.read_guard import FAMILIES
 
 logger = logging.getLogger(__name__)
@@ -84,6 +85,7 @@ class IcebergConnector(ScopedFileConnector):
 
     database_type = "iceberg"
     families = FAMILIES
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any]) -> None:
         super().__init__(config)

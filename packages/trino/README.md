@@ -2,7 +2,7 @@
 
 Distributed SQL query connector with explain, stats, and sampling.
 
-**It only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
+**`execute` only reads.** A query that writes is refused before it is sent. Also connect with a user that has read-only
 rights: that is the protection that does not depend on this code.
 
 ## Use
@@ -21,6 +21,14 @@ Registered as: `trino`, `presto`.
 ## Settings
 
 The settings the code reads: `auth`, `catalog`, `host`, `http_scheme`, `port`, `schema`, `user`.
+
+## Changing data
+
+These run only when you call or set them. They do not ask first:
+
+- `preview_row_edit` shows the statement for one changed row; `apply_row_edit` runs it.
+- `write_new`, `write_replace` and `write_in_place` write a table; the last two keep a backup.
+- `prep_copy`, `prep_execute`, `prep_diff` and `prep_commit` clean a copy of a table, then swap it in.
 
 ## Policy-Scoped Execution
 

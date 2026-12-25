@@ -10,7 +10,7 @@ CAPABILITIES = FeatureCapability(
     running_queries=True,
     sample=True,
     aggregation=True,
-    write=False,
+    write=True,
 )
 
 # Amazon DocumentDB 5.0. Every coarse flag matches plain MongoDB: the
@@ -28,5 +28,5 @@ DOCUMENTDB_CAPABILITIES = FeatureCapability(
     running_queries=True,
     sample=True,
     aggregation=True,
-    write=False,
+    write=True,
 )

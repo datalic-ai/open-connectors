@@ -19,13 +19,13 @@ def _run(coro):
 async def _seed():
     c = DuckDBConnector({"path": ":memory:", "schema": "main"})
     await c.connect()
-    c._conn.execute("CREATE TABLE t (id INTEGER, name VARCHAR)")
-    c._conn.execute("INSERT INTO t VALUES (1,'a'),(2,'b')")
-    c._conn.execute("CREATE VIEW v AS SELECT * FROM t")
-    c._conn.execute("CREATE SEQUENCE s START 1")
-    c._conn.execute("CREATE INDEX idx_t_id ON t(id)")
-    c._conn.execute("CREATE TYPE mood AS ENUM ('ok','sad')")
-    c._conn.execute("CREATE MACRO add_one(x) AS x + 1")
+    await c.execute("CREATE TABLE t (id INTEGER, name VARCHAR)")
+    await c.execute("INSERT INTO t VALUES (1,'a'),(2,'b')")
+    await c.execute("CREATE VIEW v AS SELECT * FROM t")
+    await c.execute("CREATE SEQUENCE s START 1")
+    await c.execute("CREATE INDEX idx_t_id ON t(id)")
+    await c.execute("CREATE TYPE mood AS ENUM ('ok','sad')")
+    await c.execute("CREATE MACRO add_one(x) AS x + 1")
     return c
 
 

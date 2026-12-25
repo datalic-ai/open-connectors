@@ -5,7 +5,8 @@ from __future__ import annotations
 import pytest
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
-from datalic_localfiles import LocalFilesConnector
+from datalic_localfiles import CAPABILITIES, LocalFilesConnector
+from datalic_localfiles.authoring import AUTHORING_GUIDANCE
 
 READ_ONLY_ERRORS = (ReadOnlyQueryError, PermissionError)
 
@@ -157,6 +158,16 @@ async def test_missing_root_fails_test_connection(tmp_path):
 def test_config_requires_roots():
     with pytest.raises(ValueError, match="roots"):
         LocalFilesConnector({})
+
+
+def test_entry_point_key_and_guidance():
+    from importlib.metadata import entry_points
+
+    eps = {ep.name: ep.value for ep in entry_points(group="datalic.connectors")}
+    assert eps.get("files") == "datalic_localfiles:LocalFilesConnector"
+    assert LocalFilesConnector.database_type == "files"
+    assert LocalFilesConnector.authoring_guidance == AUTHORING_GUIDANCE
+    assert CAPABILITIES.write is False
 
 
 def test_read_guard_wrapper(retail):

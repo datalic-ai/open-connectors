@@ -26,6 +26,7 @@ from datalic_db_core import (
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
 from datalic_informix import CAPABILITIES, InformixConnector
+from datalic_informix.authoring import AUTHORING_GUIDANCE
 from datalic_informix.connector import _native_type, fold_ident, quote_ident
 from datalic_informix.session import build_connection_string
 
@@ -274,3 +275,11 @@ class TestAnalyzeColumn:
         assert s.calls == []
 
 
+class TestAuthoring:
+    def test_connector_exposes_guidance(self):
+        assert InformixConnector.authoring_guidance == AUTHORING_GUIDANCE
+
+    def test_guidance_is_brain_not_cage(self):
+        for token in ("QoQ", "MoM", "YoY", "EMEA", "APAC", "revenue", "customer",
+                      "region", "§", "per doc", "bug-"):
+            assert token not in AUTHORING_GUIDANCE

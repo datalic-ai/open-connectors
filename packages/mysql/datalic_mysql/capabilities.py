@@ -22,7 +22,7 @@ CAPABILITIES = FeatureCapability(
     slow_queries=True,
     running_queries=True,
     sample=True,
-    write=False,
+    write=True,
 )
 
 

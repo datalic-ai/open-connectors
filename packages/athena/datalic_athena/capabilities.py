@@ -19,6 +19,7 @@ CAPABILITIES = FeatureCapability(
     explain=True,
     slow_queries=False,
     running_queries=True,
+    kill_query=True,
     locks=False,
     write=False,
     sample=True,

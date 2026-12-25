@@ -27,6 +27,7 @@ from typing import Any
 from datalic_bigtable.read_guard import validate_read as _read_only_guard
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse, normalize_type
 
+from datalic_bigtable.authoring import AUTHORING_GUIDANCE
 from datalic_bigtable.profile import as_number, decode_bytes, profile_values
 from datalic_bigtable.read_guard import BigtableWriteRefused, ReadRequest, validate_read
 
@@ -172,6 +173,7 @@ class BigtableConnector:
     #: with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
     OBJECT_REF_LEVELS = 1  # table (the instance is the connection)
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any], client: Any = None) -> None:
         self.config = dict(config)

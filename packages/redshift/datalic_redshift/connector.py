@@ -35,8 +35,12 @@ from datalic_db_core.read_only import (
 )
 from datalic_db_core import BaseSQLColumnStatsMixin, BaseSQLCohortMixin
 
+from datalic_redshift.writeback import RedshiftWriteMixin
 
 from datalic_redshift.access_policy import RedshiftAccessPolicyMixin
+from datalic_redshift.rowwrite import RedshiftRowWriteMixin
+from datalic_redshift.prep import RedshiftPrepMixin
+from datalic_redshift.prep_native import RedshiftPrepNativeMixin
 from datalic_redshift.objects import (
     RedshiftObjectDDLMixin,
     RedshiftObjectListMixin,
@@ -53,6 +57,10 @@ class RedshiftConnector(
     RedshiftObjectListMixin,
     RedshiftObjectDDLMixin,
     RedshiftObjectSearchMixin,
+    RedshiftWriteMixin,
+    RedshiftRowWriteMixin,
+    RedshiftPrepMixin,
+    RedshiftPrepNativeMixin,
     RedshiftAccessPolicyMixin,
 ):
     """Amazon Redshift connector (PostgreSQL wire-compatible via asyncpg)."""

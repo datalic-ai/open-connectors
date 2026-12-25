@@ -66,10 +66,10 @@ class TestCapabilities:
     def test_running_queries_disabled(self):
         assert CAPABILITIES.running_queries is False
 
-    def test_it_does_not_write(self):
+    def test_write_enabled(self):
         # Editable-grid row writes (SupportsRowWrite) are implemented for
         # Redshift, so the connector advertises the write capability.
-        assert CAPABILITIES.write is False
+        assert CAPABILITIES.write is True
 
 
 class TestProtocolCompliance:

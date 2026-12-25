@@ -43,6 +43,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_spanner.authoring import GOOGLESQL_GUIDANCE, POSTGRESQL_GUIDANCE
 from datalic_spanner.read_guard import raise_if_not_read_only
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,7 @@ class SpannerConnector(BaseSQLColumnStatsMixin):
 
     database_type = "spanner"
     product_name = "Spanner"
+    authoring_guidance = GOOGLESQL_GUIDANCE
 
     def __init__(self, config: dict[str, Any] | None = None, *, runner: Runner | None = None,
                  dialect: str | None = None) -> None:
@@ -101,6 +103,8 @@ class SpannerConnector(BaseSQLColumnStatsMixin):
         if dialect not in (_GOOGLESQL, _POSTGRESQL):
             raise ValueError(f"unknown Spanner dialect: {dialect!r}")
         self._dialect = dialect
+        # Instance attribute: db-core reads the note from the connection's own connector.
+        self.authoring_guidance = POSTGRESQL_GUIDANCE if dialect == _POSTGRESQL else GOOGLESQL_GUIDANCE
 
     @property
     def dialect(self) -> str:

@@ -107,12 +107,11 @@ def test_read_only_open_of_a_missing_file_does_not_create_it(tmp_dir: Path):
     assert not missing.exists()
 
 
-def test_asking_for_a_writable_file_does_not_make_one(db_file: Path):
+def test_read_write_connection_still_uses_wal(db_file: Path):
     async def go():
         c = SQLiteConnector({"path": str(db_file), "read_only": False})
         await c.connect()
         await c.disconnect()
 
-    before = _journal_mode(db_file)
     _run(go())
-    assert _journal_mode(db_file) == before != "wal"
+    assert _journal_mode(db_file) == "wal"

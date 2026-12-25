@@ -41,6 +41,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_informix.authoring import AUTHORING_GUIDANCE
 from datalic_informix.read_guard import (
     InformixStatement,
     enforce_informix_read_only,
@@ -150,6 +151,8 @@ class InformixConnector(BaseSQLColumnStatsMixin):
     """IBM Informix (over DRDA) — read-only by construction."""
 
     database_type = "informix"
+    # Query-writing note for the model (datalic_db_core.authoring_guidance).
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(
         self,

@@ -18,6 +18,7 @@ import pytest
 from datalic_db_core.read_only import ReadOnlyViolationError
 from datalic_db_core import VECTOR_NATIVE, VECTOR_NONE, VectorSearchUnsupported
 from datalic_neo4j import MEMGRAPH_CAPABILITIES, MemgraphConnector, Neo4jConnector
+from datalic_neo4j.authoring import MEMGRAPH_AUTHORING_GUIDANCE
 from datalic_neo4j.memgraph import (
     DEFAULT_MEMGRAPH_DATABASE,
     _constraint_ddl,
@@ -68,6 +69,10 @@ class TestIdentityAndConfig:
         """Memgraph ships with auth off; the Neo4j default user must not leak in."""
         conn = MemgraphConnector({})
         assert conn._username == "" and conn._password == ""
+
+    def test_authoring_note_is_declared(self) -> None:
+        assert MemgraphConnector.authoring_guidance == MEMGRAPH_AUTHORING_GUIDANCE
+        assert getattr(Neo4jConnector, "authoring_guidance", None) is None
 
 
 class TestCatalog:
@@ -331,6 +336,17 @@ class TestVectorSearch:
         assert clause.startswith("CALL vector_search.search($index, $pool, $vector)")
         assert "similarity AS score" in clause
         assert "db.index.vector" in Neo4jConnector({})._vector_query_clause()
+
+
+def test_authoring_note_is_domain_agnostic() -> None:
+    """The note reaches the model's prompt, so it carries placeholders only."""
+    import re
+
+    lowered = MEMGRAPH_AUTHORING_GUIDANCE.lower()
+    for token in ("qoq", "yoy", "revenue", "customer", "orders", "region", "product",
+                  "sales", "segment", "§", "per doc"):
+        assert not re.search(rf"(?<!\w){re.escape(token)}(?!\w)", lowered), token
+    assert "SHOW INDEX INFO" in MEMGRAPH_AUTHORING_GUIDANCE
 
 
 class TestPagingNamesColumns:

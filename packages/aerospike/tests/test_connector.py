@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from datalic_aerospike import AerospikeConnector, AerospikeWriteRefused
+from datalic_aerospike import AUTHORING_GUIDANCE, AerospikeConnector, AerospikeWriteRefused
 from datalic_aerospike.connector import info_body, info_command, parse_kv_list, plain
 from datalic_aerospike.read_guard import ReadRequest
 
@@ -57,6 +57,13 @@ class FakeBackend:
 @pytest.fixture
 def conn() -> AerospikeConnector:
     return AerospikeConnector({"namespace": "retail"}, client=FakeBackend())
+
+
+def test_key_and_guidance() -> None:
+    assert AerospikeConnector.database_type == "aerospike"
+    assert AerospikeConnector.authoring_guidance == AUTHORING_GUIDANCE
+    with pytest.raises(ValueError):
+        AerospikeConnector({"namespace": "bad ns;"})
 
 
 def test_info_commands_are_allowlisted() -> None:

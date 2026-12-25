@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from datalic_hbase import HBaseConnector, HBaseWriteRefused
+from datalic_hbase import AUTHORING_GUIDANCE, HBaseConnector, HBaseWriteRefused
 from datalic_hbase.connector import prefix_end, row_dict
 from datalic_hbase.profile import decode_bytes, profile_values
 from datalic_hbase.read_guard import ReadRequest
@@ -62,6 +62,13 @@ def test_qualify_namespace() -> None:
     assert qualify("carts", "retail") == "retail:carts"
     assert qualify("carts", "default") == "carts"
     assert qualify("ns:carts", "other") == "ns:carts"
+
+
+def test_entry_point_key_and_guidance() -> None:
+    assert HBaseConnector.database_type == "hbase"
+    assert HBaseConnector.authoring_guidance == AUTHORING_GUIDANCE
+    for banned in ("QoQ", "YoY", "EMEA", "customers", "orders"):
+        assert banned not in AUTHORING_GUIDANCE
 
 
 async def test_list_tables(conn) -> None:

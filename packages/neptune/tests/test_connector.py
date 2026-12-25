@@ -102,6 +102,13 @@ def test_unknown_language_rejected() -> None:
         NeptuneConnector({"language": "sparql"})
 
 
+def test_authoring_guidance_attribute() -> None:
+    from datalic_neptune.authoring import AUTHORING_GUIDANCE
+
+    assert NeptuneConnector.authoring_guidance == AUTHORING_GUIDANCE
+    assert "openCypher" in AUTHORING_GUIDANCE and "Gremlin" in AUTHORING_GUIDANCE
+
+
 # --- GraphSON ---
 
 

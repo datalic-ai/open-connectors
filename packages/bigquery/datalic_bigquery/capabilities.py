@@ -7,5 +7,5 @@ CAPABILITIES = FeatureCapability(
     database_stats=True,
     sample=True,
     validate_query=True,
-    write=False,
+    write=True,
 )

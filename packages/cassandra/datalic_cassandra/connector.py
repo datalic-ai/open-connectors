@@ -25,6 +25,7 @@ from typing import Any
 
 from datalic_db_core import ColumnInfo, IndexInfo, QueryResponse, SchemaResponse, normalize_type
 
+from datalic_cassandra.authoring import AUTHORING_GUIDANCE
 
 logger = logging.getLogger(__name__)
 
@@ -148,6 +149,8 @@ class CassandraConnector:
     PROTOCOL_VERSION = 5
     #: Engine-specific internal keyspaces hidden on top of the shared set.
     EXTRA_SYSTEM_KEYSPACES: frozenset[str] = frozenset()
+    #: Query-writing note db-core hands to the model that authors CQL.
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any]) -> None:
         self.config = config

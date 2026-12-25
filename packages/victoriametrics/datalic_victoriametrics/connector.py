@@ -29,6 +29,7 @@ from typing import Any
 from datalic_victoriametrics.read_guard import check_request as _read_only_guard
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse
 
+from datalic_victoriametrics.authoring import AUTHORING_GUIDANCE
 from datalic_victoriametrics.profile import apply_counts, new_envelope
 from datalic_victoriametrics.read_guard import (
     PromQLRefused,
@@ -92,9 +93,10 @@ class VictoriaMetricsConnector:
     """Read-only VictoriaMetrics driver over the Prometheus-compatible query API."""
 
     database_type = "victoriametrics"
-    #: This dialect's read guard, for ``enforce_read_only_native`` (query text is checked with it
-    #: before it reaches the connection).
+    #: This dialect's read guard, for db-core's ``enforce_read_only_native`` (the app and the SDK
+    #: governance check query text with it before it reaches the connection).
     read_only_guard = staticmethod(_read_only_guard)
+    authoring_guidance = AUTHORING_GUIDANCE
     _product = "VictoriaMetrics"
 
     def __init__(self, config: dict[str, Any] | None = None, client: Any = None) -> None:

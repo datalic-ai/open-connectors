@@ -36,6 +36,23 @@ async def test_error_reports_the_actual_state(unloaded_connector):
         await unloaded_connector.execute({"collection": "articles", "op": "count"})
 
 
+async def test_insert_does_not_require_load():
+    """Milvus accepts writes into an unloaded collection; only reads need
+    the load-state gate."""
+    connector = make_connector(
+        [make_articles(load_state="NotLoad")], read_only=False
+    )
+    resp = await connector.execute({
+        "collection": "articles", "op": "insert",
+        "data": [{
+            "article_id": 9, "title": "t", "topic": "x",
+            "year": 2026, "featured": False,
+            "embedding": [0.0, 0.0, 0.0, 1.0],
+        }],
+    })
+    assert resp.rows[0]["count"] == 1
+
+
 async def test_describe_table_reports_load_state(unloaded_connector):
     schema = await unloaded_connector.describe_table("articles")
     assert schema.load_state == "NotLoad"

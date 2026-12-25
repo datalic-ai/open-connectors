@@ -9,7 +9,7 @@ CAPABILITIES = FeatureCapability(
     running_queries=True,
     sample=True,
     paging=True,  # SKIP/LIMIT offset paging in execute()
-    write=False,
+    write=True,  # editable-grid row writes via SupportsRowWrite (MATCH…SET / CREATE / DETACH DELETE)
 )
 
 # Memgraph is served by the same driver and every surface above works on it

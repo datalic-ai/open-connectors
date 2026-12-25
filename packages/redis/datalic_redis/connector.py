@@ -27,11 +27,14 @@ from datalic_db_core.read_only import (
     ReadOnlyViolationError,
 )
 
+from datalic_redis.authoring import AUTHORING_GUIDANCE
 from datalic_redis.access_policy import RedisAccessPolicyMixin
 from datalic_redis.counts import RedisRowCountMixin
 from datalic_redis.key_groups import group_key_types, key_columns
 from datalic_redis.objects import RedisObjectListMixin
+from datalic_redis.writeback import RedisWriteMixin
 
+from datalic_redis.prep import RedisPrepMixin
 from datalic_redis.vector_search import RedisVectorSearchMixin
 
 
@@ -60,7 +63,7 @@ _LENGTH_COMMANDS = {
     "hash": "HLEN", "list": "LLEN", "set": "SCARD", "zset": "ZCARD", "stream": "XLEN",
 }
 
-# Write commands: always refused.
+# Write commands (blocked by default, require --allow-writes)
 WRITE_COMMANDS = frozenset({
     "SET", "MSET", "DEL", "UNLINK", "EXPIRE", "PEXPIRE", "RENAME",
     "HSET", "HDEL", "HMSET",
@@ -76,6 +79,8 @@ WRITE_COMMANDS = frozenset({
 class RedisConnector(
     RedisObjectListMixin,
     RedisRowCountMixin,
+    RedisWriteMixin,
+    RedisPrepMixin,
     RedisVectorSearchMixin,
     RedisAccessPolicyMixin,
 ):
@@ -87,6 +92,9 @@ class RedisConnector(
     """
 
     database_type = "redis"
+    # Query-writing note db-core hands the query author for this dialect
+    # (datalic_db_core.authoring_guidance); the text is this connector's.
+    authoring_guidance = AUTHORING_GUIDANCE
     # A Redis/Valkey object is a single key name — no database, no schema (the
     # numbered logical DB is a connection setting, not part of a key's
     # identity). The access policy keys a grant on the object name alone and
@@ -96,6 +104,7 @@ class RedisConnector(
     def __init__(self, config: dict[str, Any]) -> None:
         self.config = config
         self._client: aioredis.Redis | None = None
+        self._allow_writes = config.get("allow_writes", False)
 
     # --- Connection ---
 
@@ -262,11 +271,12 @@ class RedisConnector(
             raise ValueError(f"Blocked dangerous command: {cmd}")
 
         # Safety check
-        if cmd in WRITE_COMMANDS:
+        if cmd in WRITE_COMMANDS and not self._allow_writes:
             raise ValueError(
-                f"Write command '{cmd}' blocked (read-only connector)."
+                f"Write command '{cmd}' blocked (read-only mode). "
+                "Set allow_writes=True in config to enable."
             )
-        if cmd not in SAFE_COMMANDS:
+        if cmd not in SAFE_COMMANDS and cmd not in WRITE_COMMANDS:
             raise ValueError(f"Unknown or unsupported command: {cmd}")
 
         start = time.perf_counter()

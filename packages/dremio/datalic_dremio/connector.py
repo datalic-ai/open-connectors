@@ -55,6 +55,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier
 
+from datalic_dremio.authoring import AUTHORING_GUIDANCE
 from datalic_dremio.read_guard import raise_if_not_read_only
 
 
@@ -214,6 +215,7 @@ class DremioConnector(BaseSQLColumnStatsMixin):
     """Read-only Dremio connector (sources, spaces, folders, views)."""
 
     database_type = "dremio"
+    authoring_guidance = AUTHORING_GUIDANCE
 
     def __init__(self, config: dict[str, Any], *, transport: Transport | None = None) -> None:
         self.config = config or {}

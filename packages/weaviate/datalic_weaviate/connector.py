@@ -211,6 +211,7 @@ class WeaviateConnector(
     def __init__(self, config: dict[str, Any]) -> None:
         self.config = config
         self._client: weaviate.WeaviateAsyncClient | None = None
+        self._allow_writes = bool(config.get("allow_writes", False))
         # Multi-tenancy flags, cached per collection name for the lifetime
         # of the connector (one config round-trip per collection).
         self._mt_cache: dict[str, bool] = {}
@@ -486,7 +487,13 @@ class WeaviateConnector(
             raise ValueError(_OP_REQUIRED_MSG)
 
         if op in _WRITE_OPS:
-            raise ReadOnlyViolationError(READ_ONLY_ERROR_MSG)
+            if not self._allow_writes:
+                raise ReadOnlyViolationError(READ_ONLY_ERROR_MSG)
+            raise NotImplementedError(
+                f"Weaviate write op {op!r}: writes are not implemented in "
+                f"this connector version — it is read-only even with "
+                f"allow_writes set"
+            )
         if op not in _READ_OPS:
             raise ValueError(
                 f"unknown op: {op!r} (expected one of "

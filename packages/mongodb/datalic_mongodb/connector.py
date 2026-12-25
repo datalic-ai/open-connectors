@@ -17,6 +17,7 @@ from bson import ObjectId
 
 import motor.motor_asyncio
 
+from datalic_mongodb.authoring import AUTHORING_GUIDANCE
 from datalic_db_core import (
     ColumnInfo, ColumnRole, ColumnStats, DatabaseStats, ExplainResult, IndexInfo,
     QueryResponse, RunningQuery, SchemaResponse, TableStats, normalize_type,
@@ -30,6 +31,10 @@ from datalic_db_core.read_only import (
     ReadOnlyViolationError,
 )
 
+from datalic_mongodb.writeback import MongoWriteMixin
+from datalic_mongodb.rowwrite import MongoRowWriteMixin
+from datalic_mongodb.prep import MongoPrepMixin
+from datalic_mongodb.prep_native import MongoPrepNativeMixin
 from datalic_mongodb.objects import (
     MongoObjectListMixin,
     MongoObjectDDLMixin,
@@ -44,6 +49,10 @@ logger = logging.getLogger(__name__)
 
 
 class MongoDBConnector(
+    MongoWriteMixin,
+    MongoRowWriteMixin,
+    MongoPrepMixin,
+    MongoPrepNativeMixin,
     MongoObjectListMixin,
     MongoObjectDDLMixin,
     MongoObjectSearchMixin,
@@ -54,6 +63,9 @@ class MongoDBConnector(
     """Full-featured MongoDB connector with aggregation and admin stats."""
 
     database_type = "mongodb"
+    # Query-writing note db-core hands the query author for this dialect
+    # (datalic_db_core.authoring_guidance); the text is this connector's.
+    authoring_guidance = AUTHORING_GUIDANCE
     # A MongoDB object is identified by database.collection — there is no
     # schema level. The access policy drops the schema from an object key and
     # rejects a grant authored with one.

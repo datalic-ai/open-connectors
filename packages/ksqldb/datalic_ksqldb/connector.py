@@ -38,6 +38,7 @@ from typing import Any
 
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse, normalize_type
 
+from datalic_ksqldb.authoring import AUTHORING_GUIDANCE
 from datalic_ksqldb.read_guard import KsqlQueryRefused, KsqlStatement, assert_read_only, check_name
 
 logger = logging.getLogger(__name__)
@@ -61,7 +62,8 @@ class KsqlDBConnector:
     """Read-only ksqlDB connector (one ksqlDB server / cluster)."""
 
     database_type = "ksqldb"
-    #: Pull queries cannot aggregate; figures are computed from listings.
+    authoring_guidance = AUTHORING_GUIDANCE
+    #: Pull queries cannot aggregate; the engine computes figures from listings.
     query_aggregates = False
     read_only_guard = staticmethod(_read_only_guard)
 

@@ -32,6 +32,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.read_guard import ReadOnlyQueryError
 
+from datalic_firestore.authoring import AUTHORING_GUIDANCE
 from datalic_firestore.read_guard import (
     check_collection_path,
     check_field_path,
@@ -81,6 +82,8 @@ class FirestoreConnector:
     """Read-only Google Cloud Firestore connector (Native mode)."""
 
     database_type = "firestore"
+    # Query-writing note db-core hands the query author for this dialect.
+    authoring_guidance = AUTHORING_GUIDANCE
     # A Firestore object is identified by database + collection path — no
     # schema level.
     OBJECT_REF_LEVELS = 2

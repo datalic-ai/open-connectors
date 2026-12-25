@@ -40,7 +40,7 @@ class TestCapabilities:
         assert CAPABILITIES.slow_queries is True
         assert CAPABILITIES.running_queries is True
         assert CAPABILITIES.sample is True
-        assert CAPABILITIES.write is False
+        assert CAPABILITIES.write is True
 
 
 class TestProtocolCompliance:

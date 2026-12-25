@@ -38,6 +38,7 @@ from typing import Any
 
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse
 
+from datalic_kusto.authoring import AUTHORING_GUIDANCE
 from datalic_kusto.read_guard import KqlQueryRefused, assert_read_only, check_name, display_name, quote_name
 
 logger = logging.getLogger(__name__)
@@ -95,6 +96,7 @@ class KustoConnector:
     """Read-only Azure Data Explorer / Kusto connector (one database)."""
 
     database_type = "kusto"
+    authoring_guidance = AUTHORING_GUIDANCE
     read_only_guard = staticmethod(_read_only_guard)
 
     def __init__(self, config: dict[str, Any] | None = None, *, client: Any = None) -> None:

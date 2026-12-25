@@ -22,6 +22,7 @@ from typing import Any
 
 from datalic_db_core import ColumnInfo, QueryResponse, SchemaResponse
 
+from datalic_tdengine.authoring import AUTHORING_GUIDANCE
 from datalic_tdengine.profile import new_envelope
 from datalic_tdengine.read_guard import assert_read_only, has_top_level_limit
 
@@ -64,6 +65,7 @@ class TDengineConnector:
     """Read-only TDengine driver over the REST ``/rest/sql`` endpoint."""
 
     database_type = "tdengine"
+    authoring_guidance = AUTHORING_GUIDANCE
     OBJECT_REF_LEVELS = 2  # database.table
 
     def __init__(self, config: dict[str, Any] | None = None, client: Any = None) -> None:

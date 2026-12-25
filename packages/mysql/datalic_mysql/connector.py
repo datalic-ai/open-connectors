@@ -32,6 +32,7 @@ from datalic_db_core import (
 )
 from datalic_db_core.security import validate_identifier, quote_identifier
 from datalic_mysql.read_guard import SQL_DIALECT, enforce_mysql_read_only
+from datalic_mysql.authoring import ENGINE_AUTHORING_GUIDANCE
 from datalic_mysql.engines import (
     AURORA_MYSQL,
     DORIS,
@@ -47,7 +48,11 @@ from datalic_mysql.engines import (
 )
 from datalic_db_core import BaseSQLColumnStatsMixin, BaseSQLCohortMixin
 
+from datalic_mysql.writeback import MysqlWriteMixin
+from datalic_mysql.rowwrite import MysqlRowWriteMixin
 from datalic_mysql.access_policy import MysqlAccessPolicyMixin
+from datalic_mysql.prep import MysqlPrepMixin
+from datalic_mysql.prep_native import MysqlPrepNativeMixin
 from datalic_mysql.objects import (
     MySQLObjectListMixin,
     MySQLObjectDDLMixin,
@@ -177,7 +182,11 @@ async def _run_read_only(
     return list(rows), columns
 
 class MySQLConnector(
+    MysqlWriteMixin,
+    MysqlRowWriteMixin,
     MysqlAccessPolicyMixin,
+    MysqlPrepMixin,
+    MysqlPrepNativeMixin,
     BaseSQLColumnStatsMixin,
     BaseSQLCohortMixin,
     MySQLObjectListMixin,
@@ -957,6 +966,7 @@ class TiDBConnector(MySQLWireEngineConnector):
     """
 
     database_type = "tidb"
+    authoring_guidance = ENGINE_AUTHORING_GUIDANCE["tidb"]
     ENGINE = TIDB
     get_slow_queries = None  # type: ignore[assignment]
 
@@ -973,6 +983,7 @@ class SingleStoreConnector(MySQLWireEngineConnector):
     """
 
     database_type = "singlestore"
+    authoring_guidance = ENGINE_AUTHORING_GUIDANCE["singlestore"]
     ENGINE = SINGLESTORE
     get_slow_queries = None  # type: ignore[assignment]
 
@@ -986,6 +997,7 @@ class PlanetScaleConnector(MySQLWireEngineConnector):
     """
 
     database_type = "planetscale"
+    authoring_guidance = ENGINE_AUTHORING_GUIDANCE["planetscale"]
     ENGINE = PLANETSCALE
     get_slow_queries = None  # type: ignore[assignment]
 
@@ -1003,6 +1015,7 @@ class StarRocksConnector(MySQLWireEngineConnector):
     """
 
     database_type = "starrocks"
+    authoring_guidance = ENGINE_AUTHORING_GUIDANCE["starrocks"]
     ENGINE = STARROCKS
     get_slow_queries = None  # type: ignore[assignment]
     get_running_queries = None  # type: ignore[assignment]
@@ -1020,6 +1033,7 @@ class DorisConnector(MySQLWireEngineConnector):
     """
 
     database_type = "doris"
+    authoring_guidance = ENGINE_AUTHORING_GUIDANCE["doris"]
     ENGINE = DORIS
     get_slow_queries = None  # type: ignore[assignment]
     get_running_queries = None  # type: ignore[assignment]
@@ -1035,6 +1049,7 @@ class AuroraMySQLConnector(MySQLWireEngineConnector):
     """
 
     database_type = "aurora-mysql"
+    authoring_guidance = ENGINE_AUTHORING_GUIDANCE["aurora-mysql"]
     ENGINE = AURORA_MYSQL
 
 

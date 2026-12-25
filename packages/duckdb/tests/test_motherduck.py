@@ -18,7 +18,7 @@ from datalic_db_core.read_guard import ReadOnlyQueryError
 from datalic_db_core.read_guard_corpus import BYPASS_ATTEMPTS, LEGITIMATE_READS
 
 import datalic_duckdb.motherduck as md
-from datalic_duckdb import MotherDuckConnector
+from datalic_duckdb import DuckDBConnector, MotherDuckConnector
 from datalic_duckdb.motherduck import enforce_motherduck_read_only
 
 
@@ -54,6 +54,12 @@ def calls(monkeypatch):
 @pytest.fixture
 def conn(calls):
     return MotherDuckConnector({"database": "sales_db", "token": "tok-123"})
+
+
+def test_key_and_family_subclass():
+    assert MotherDuckConnector.database_type == "motherduck"
+    assert issubclass(MotherDuckConnector, DuckDBConnector)
+    assert "LIMIT" in MotherDuckConnector.authoring_guidance
 
 
 async def test_connect_puts_token_in_config_not_path(conn, calls):

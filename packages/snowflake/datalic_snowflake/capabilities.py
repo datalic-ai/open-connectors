@@ -9,5 +9,5 @@ CAPABILITIES = FeatureCapability(
     database_stats=True,
     ddl=True,
     sample=True,
-    write=False,
+    write=True,
 )

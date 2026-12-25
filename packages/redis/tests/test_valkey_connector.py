@@ -100,8 +100,8 @@ class TestSmokeBothClasses:
         assert isinstance(cls({"host": "localhost"}), DatabaseConnector)
 
     @pytest.mark.parametrize("cls, expected_type", BOTH_CLASSES)
-    def test_there_is_no_switch_that_allows_writes(self, cls, expected_type):
-        assert not hasattr(cls({"allow_writes": True}), "_allow_writes")
+    def test_allow_writes_default_false(self, cls, expected_type):
+        assert cls({})._allow_writes is False
 
     @pytest.mark.parametrize("cls, expected_type", BOTH_CLASSES)
     def test_list_tables_contract_shape(self, cls, expected_type):
@@ -166,3 +166,54 @@ needs_valkey = pytest.mark.skipif(
 )
 
 
+@needs_valkey
+class TestValkeyIntegration:
+    """End-to-end against a real Valkey server (valkey/valkey image)."""
+
+    def _run(self, coro_fn):
+        async def wrapper():
+            writer = ValkeyConnector({"url": VALKEY_TEST_URL, "allow_writes": True})
+            reader = ValkeyConnector({"url": VALKEY_TEST_URL})
+            await writer.connect()
+            await reader.connect()
+            try:
+                return await coro_fn(writer, reader)
+            finally:
+                await writer.disconnect()
+                await reader.disconnect()
+
+        return asyncio.run(wrapper())
+
+    def test_version_surfaces_valkey(self):
+        async def check(writer, reader):
+            version = await reader.get_version()
+            assert version.startswith("Valkey ")
+            assert "unknown" not in version
+
+        self._run(check)
+
+    def test_seed_list_and_read_back(self):
+        async def check(writer, reader):
+            await writer.execute("SET p7a4:greeting hello")
+            tables = await reader.list_tables()
+            assert {"name": "p7a4", "schema": None, "fully_qualified": "p7a4"} in tables
+            resp = await reader.execute("GET p7a4:greeting")
+            assert resp.rows == [{"result": "hello"}]
+            assert resp.database_type == "valkey"
+
+        self._run(check)
+
+    def test_read_only_connector_refuses_writes(self):
+        async def check(writer, reader):
+            with pytest.raises(ValueError, match="read-only"):
+                await reader.execute("DEL p7a4:greeting")
+
+        self._run(check)
+
+    def test_database_stats_valkey_version(self):
+        async def check(writer, reader):
+            stats = await reader.get_database_stats()
+            assert stats.database_type == "valkey"
+            assert stats.version.startswith("Valkey ")
+
+        self._run(check)

@@ -113,3 +113,15 @@ async def test_googlesql_refuses_writes(seeded):
     await c.disconnect()
 
 
+async def test_postgresql_interface_database(seeded):
+    c = _conn("shop_pg")
+    assert await c.test_connection()
+    assert c.dialect == "postgresql"
+    assert "PostgreSQL" in c.authoring_guidance
+    names = [t["name"] for t in await c.list_tables("public")]
+    assert names == ["customers"]
+    res = await c.execute('SELECT "region", COUNT(*) AS n FROM customers GROUP BY "region" ORDER BY "region"')
+    assert [(r["region"], r["n"]) for r in res.rows] == [("EU", 2), ("US", 1)]
+    with pytest.raises(PermissionError):
+        await c.execute("DELETE FROM customers WHERE true")
+    await c.disconnect()

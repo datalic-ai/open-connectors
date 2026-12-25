@@ -42,8 +42,9 @@ class TestCapabilities:
     def test_sample_enabled(self):
         assert CAPABILITIES.sample is True
 
-    def test_write_disabled(self):
-        assert CAPABILITIES.write is False
+    def test_write_enabled(self):
+        # MySQL now exposes editable-grid row writes (SupportsRowWrite).
+        assert CAPABILITIES.write is True
 
 
 class TestProtocolCompliance:

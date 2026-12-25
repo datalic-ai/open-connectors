@@ -35,7 +35,11 @@ from datalic_db_core.read_only import (
 from datalic_db_core import BaseSQLColumnStatsMixin, BaseSQLCohortMixin
 
 from datalic_databricks.access_policy import DatabricksAccessPolicyMixin
+from datalic_databricks.writeback import DatabricksWriteMixin
+from datalic_databricks.rowwrite import DatabricksRowWriteMixin
 
+from datalic_databricks.prep import DatabricksPrepMixin
+from datalic_databricks.prep_native import DatabricksPrepNativeMixin
 from datalic_databricks.objects import (
     DatabricksObjectListMixin,
     DatabricksObjectDDLMixin,
@@ -49,6 +53,10 @@ _executor = ThreadPoolExecutor(max_workers=4)
 
 class DatabricksConnector(
     DatabricksAccessPolicyMixin,
+    DatabricksWriteMixin,
+    DatabricksRowWriteMixin,
+    DatabricksPrepMixin,
+    DatabricksPrepNativeMixin,
     DatabricksObjectListMixin,
     DatabricksObjectDDLMixin,
     DatabricksObjectSearchMixin,
