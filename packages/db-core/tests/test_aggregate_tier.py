@@ -218,7 +218,7 @@ def _driver_access_policy_sources() -> list[pathlib.Path]:
 
 def test_the_source_walk_is_not_vacuous():
     """A gate over an empty set proves nothing."""
-    assert len(_driver_access_policy_sources()) >= 9
+    assert len(_driver_access_policy_sources()) > 10
 
 
 @pytest.mark.parametrize(

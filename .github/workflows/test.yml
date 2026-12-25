@@ -13,11 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "${{ matrix.python }}"}
-      - run: pip install $(printf -- '-e %s ' packages/*) pytest pytest-asyncio
+      - run: pip install $(printf -- '-e %s ' packages/*) pytest pytest-asyncio gcsfs 'pyiceberg[sql-sqlite]'
+      - run: pytest -q tests/test_every_connector.py
       - run: |
-          failed=0
-          for p in packages/*; do echo "== $p"; pytest -q "$p/tests" || failed=1; done
-          exit $failed
+          failed=""
+          for p in packages/*; do echo "== $p"; pytest -q "$p/tests" || failed="$failed $p"; done
+          echo "failed:$failed"; test -z "$failed"
   live:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -25,7 +26,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install $(printf -- '-e %s ' packages/*) pytest pytest-asyncio
+      - run: |
+          pip install $(printf -- '-e ./packages/%s ' db-core postgresql mysql mariadb sqlite duckdb mongodb redis elasticsearch clickhouse neo4j) pytest pytest-asyncio
       - run: docker compose up -d
       - run: python tests/live/seed.py
       - run: pytest -q tests/live

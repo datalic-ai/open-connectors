@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-kdb"
+version = "0.1.1"
+description = "Datalic kdb+ — read-only q select / exec over IPC (PyKX)"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0"]
+
+[project.optional-dependencies]
+pykx = ["pykx>=2.5"]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+kdb = "datalic_kdb:KdbConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_kdb*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

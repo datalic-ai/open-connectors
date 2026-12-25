@@ -1,0 +1,10 @@
+# HBase standalone (master + region server + ZooKeeper + Thrift in one JVM
+# container) for the live tests. Thrift gateway on host port 59090.
+# Seed with: python tests/fixtures/seed.py
+services:
+  hbase:
+    image: harisekhon/hbase:2.1
+    platform: linux/amd64
+    hostname: hbase-dlc
+    ports: ["59090:9090"]
+    mem_limit: 1536m

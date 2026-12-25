@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-ksqldb"
+version = "0.1.0"
+description = "Datalic Kafka (ksqlDB) — read-only pull and bounded push queries over Kafka streams and tables through a ksqlDB server"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0", "httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+ksqldb = "datalic_ksqldb:KsqlDBConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_ksqldb*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = ["live: needs a running ksqlDB server (DATALIC_INTEGRATION=1)"]

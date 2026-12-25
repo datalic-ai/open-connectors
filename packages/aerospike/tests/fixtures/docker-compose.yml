@@ -1,0 +1,10 @@
+# Aerospike Community Edition for the live tests (namespace "test", in-memory).
+# Host port 53000. Seed with: python tests/fixtures/seed.py
+services:
+  aerospike:
+    image: aerospike/aerospike-server:7.2.0.4
+    ports: ["53000:3000"]
+    environment:
+      NAMESPACE: test
+      DATA_SIZE: 256M
+    mem_limit: 768m

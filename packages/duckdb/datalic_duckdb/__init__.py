@@ -11,8 +11,10 @@ from datalic_duckdb.connector import DuckDBConnector
 from datalic_duckdb.capabilities import CAPABILITIES
 # Wire-compatible MotherDuck key (thin subclass; wrapper package
 # datalic-motherduck owns its entry point).
+from datalic_duckdb.motherduck import MotherDuckConnector
 
 __all__ = [
     "DuckDBConnector",
+    "MotherDuckConnector",
     "CAPABILITIES",
 ]

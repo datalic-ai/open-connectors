@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-informix"
+version = "0.1.0"
+description = "Datalic Informix — read-only IBM Informix connector over DRDA (ibm_db, no Client SDK)"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0", "sqlglot>=30.0,<31.0", "ibm_db>=3.2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+informix = "datalic_informix:InformixConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_informix*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

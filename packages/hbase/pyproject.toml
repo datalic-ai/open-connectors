@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-hbase"
+version = "0.1.1"
+description = "Datalic HBase — read-only row-key reads (get, prefix, range scans) over Apache HBase via its Thrift gateway"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0", "happybase>=1.2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+hbase = "datalic_hbase:HBaseConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_hbase*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

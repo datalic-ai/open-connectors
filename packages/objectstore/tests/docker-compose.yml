@@ -1,0 +1,22 @@
+# Live fixtures for datalic-objectstore. Start ONE service at a time:
+#   docker compose -f tests/docker-compose.yml up -d minio
+# and always tear down with `docker compose -f tests/docker-compose.yml down -v`.
+name: datalic-objectstore-live
+services:
+  minio:
+    image: bitnamilegacy/minio:latest
+    environment:
+      MINIO_ROOT_USER: datalicadmin
+      MINIO_ROOT_PASSWORD: datalicadmin-secret
+    ports: ["19000:9000"]
+    mem_limit: 512m
+  fake-gcs:
+    image: fsouza/fake-gcs-server:1.52.2
+    command: ["-scheme", "http", "-port", "4443", "-external-url", "http://127.0.0.1:14443", "-public-host", "127.0.0.1:14443"]
+    ports: ["14443:4443"]
+    mem_limit: 256m
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    command: ["azurite-blob", "--blobHost", "0.0.0.0", "--blobPort", "10000", "--skipApiVersionCheck", "--loose"]
+    ports: ["10000:10000"]
+    mem_limit: 384m

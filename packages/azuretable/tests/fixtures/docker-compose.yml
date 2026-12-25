@@ -1,0 +1,8 @@
+# Azurite (Azure Storage emulator) table service for the live tests.
+# Host port 50002. Seed with: python tests/fixtures/seed.py
+services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.33.0
+    command: ["azurite-table", "--tableHost", "0.0.0.0", "--tablePort", "10002", "--skipApiVersionCheck", "--loose"]
+    ports: ["50002:10002"]
+    mem_limit: 256m

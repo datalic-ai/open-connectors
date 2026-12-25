@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-druid"
+version = "0.1.0"
+description = "Datalic Apache Druid — read-only Druid SQL over the HTTP API: datasources, columns, segments stats, profiling"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0", "httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+druid = "datalic_druid:DruidConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_druid*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

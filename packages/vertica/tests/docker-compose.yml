@@ -1,0 +1,13 @@
+# Live-test fixture for datalic-vertica (Vertica CE; x86-64 image, 2 GB+).
+# Not run on the shared 8 GB dev Docker VM — run on an x86 CI runner.
+#   docker compose -f tests/docker-compose.yml up -d
+#   DATALIC_INTEGRATION=1 DATALIC_VERTICA_HOST=localhost .venv/bin/python -m pytest tests/test_live.py
+#   docker compose -f tests/docker-compose.yml down -v
+services:
+  vertica:
+    image: opentext/vertica-ce:24.1.0-0
+    platform: linux/amd64
+    mem_limit: 3g
+    ports: ["5433:5433"]
+    environment:
+      VERTICA_DB_NAME: VMart

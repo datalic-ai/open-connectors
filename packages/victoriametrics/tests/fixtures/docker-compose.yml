@@ -1,0 +1,11 @@
+# Live-test fixture: single-node VictoriaMetrics seeded by seed.py (/api/v1/import/prometheus).
+#   docker compose -p dlc-victoriametrics -f tests/fixtures/docker-compose.yml up -d
+#   .venv/bin/python tests/fixtures/seed.py
+#   DATALIC_INTEGRATION=1 .venv/bin/python -m pytest -q tests/test_live.py
+#   docker compose -p dlc-victoriametrics -f tests/fixtures/docker-compose.yml down -v
+services:
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.106.1
+    command: ["-retentionPeriod=30d", "-search.latencyOffset=0s", "-memory.allowedPercent=40"]
+    ports: ["127.0.0.1:58428:8428"]
+    mem_limit: 384m

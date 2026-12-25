@@ -38,7 +38,7 @@ def _driver_sources() -> dict[str, pathlib.Path]:
 
 
 def test_the_source_walk_is_not_vacuous():
-    assert len(_driver_sources()) >= 9
+    assert len(_driver_sources()) > 10
 
 
 def test_the_table_agrees_with_what_every_driver_declares_in_source():

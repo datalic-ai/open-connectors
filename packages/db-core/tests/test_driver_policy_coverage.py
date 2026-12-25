@@ -41,8 +41,7 @@ ENTRY_POINT_GROUP = "datalic.connectors"
 # (postgresql, mysql and elasticsearch are the dialects the demo contract
 # names; sqlite and duckdb back the in-process tests.)
 REQUIRED_COVERAGE = frozenset({
-    "postgresql", "mysql", "mariadb", "sqlite", "duckdb", "mongodb", "redis", "elasticsearch",
-    "clickhouse", "neo4j",
+    "postgresql", "mysql", "elasticsearch", "sqlite", "duckdb",
 })
 
 

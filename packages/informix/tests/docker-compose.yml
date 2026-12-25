@@ -1,0 +1,16 @@
+# Live-test fixture for datalic-informix (Informix developer edition, x86-64
+# image; runs under emulation on Apple silicon).
+#   docker compose -f tests/docker-compose.yml up -d
+#   docker exec datalic-live-informix bash -lc \
+#     "echo 'CREATE DATABASE testdb WITH LOG' | dbaccess sysmaster -"
+#   DATALIC_INTEGRATION=1 DATALIC_INFORMIX_HOST=localhost .venv/bin/python -m pytest tests/test_live.py
+#   docker compose -f tests/docker-compose.yml down -v
+services:
+  informix:
+    image: icr.io/informix/informix-developer-database:14.10.FC9W1DE
+    container_name: datalic-live-informix
+    platform: linux/amd64
+    mem_limit: 1536m
+    ports: ["9089:9089"]
+    environment:
+      LICENSE: accept

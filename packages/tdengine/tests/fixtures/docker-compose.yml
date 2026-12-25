@@ -1,0 +1,14 @@
+# Live-test fixture: TDengine 3.x with taosAdapter (REST on 6041), seeded by seed.py.
+#   docker compose -p dlc-tdengine -f tests/fixtures/docker-compose.yml up -d
+#   .venv/bin/python tests/fixtures/seed.py
+#   DATALIC_INTEGRATION=1 .venv/bin/python -m pytest -q tests/test_live.py
+#   docker compose -p dlc-tdengine -f tests/fixtures/docker-compose.yml down -v
+services:
+  tdengine:
+    image: tdengine/tdengine:3.3.4.3
+    hostname: tdengine
+    environment:
+      TAOS_FQDN: tdengine
+      TAOS_SUPPORT_VNODES: "4"
+    ports: ["127.0.0.1:56041:6041"]
+    mem_limit: 1g

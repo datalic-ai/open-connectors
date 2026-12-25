@@ -77,7 +77,7 @@ WRITES: dict[str, list[object]] = {
         {"index": "*", "query": {"match_all": {}}}, {"index": ".security", "query": {"match_all": {}}},
         {"query": {"match_all": {}}},
     ],
-    "neo4j": ["MATCH (n) DETACH DELETE n", "CREATE (:Evil)", "MATCH (o:Order) SET o.amount = 0", "MERGE (:Evil {id: 1})",
+    "neo4j": ["INSERT (:Evil)", "MATCH (c:Customer) INSERT (c)-[:X]->(:Evil)", "MATCH (n) DETACH DELETE n", "CREATE (:Evil)", "MATCH (o:Order) SET o.amount = 0", "MERGE (:Evil {id: 1})",
               "MATCH (o:Order) REMOVE o.amount", "MATCH (o:Order) WITH o CALL { WITH o DETACH DELETE o } RETURN 1",
               "LOAD CSV FROM 'file:///etc/passwd' AS line RETURN line", "FOREACH (x IN [1] | CREATE (:Evil))",
               "CREATE INDEX evil FOR (n:Order) ON (n.id)", "DROP DATABASE neo4j",

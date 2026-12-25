@@ -68,7 +68,7 @@ def _declared_in_source(text: str) -> frozenset[MaskStyle] | None:
 
 
 def test_the_source_walk_is_not_vacuous():
-    assert len(_driver_sources()) >= 9
+    assert len(_driver_sources()) > 10
 
 
 @pytest.mark.parametrize("dialect", sorted(_driver_sources()))

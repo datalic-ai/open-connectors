@@ -1,0 +1,11 @@
+# Live-test fixture for datalic-exasol (Exasol docker-db; x86-64, privileged, 4 GB+).
+# Not run on the shared 8 GB dev Docker VM — run on an x86 CI runner.
+#   docker compose -f tests/docker-compose.yml up -d     (first start ~3 min)
+#   DATALIC_INTEGRATION=1 DATALIC_EXASOL_HOST=localhost .venv/bin/python -m pytest tests/test_live.py
+#   docker compose -f tests/docker-compose.yml down -v
+services:
+  exasol:
+    image: exasol/docker-db:2025.1.3
+    privileged: true
+    mem_limit: 4g
+    ports: ["8563:8563"]

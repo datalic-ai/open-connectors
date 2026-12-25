@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-bigtable"
+version = "0.1.1"
+description = "Datalic Bigtable — read-only row-key reads (get, prefix, range scans) over Google Cloud Bigtable"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0", "google-cloud-bigtable>=2.23"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+bigtable = "datalic_bigtable:BigtableConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_bigtable*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

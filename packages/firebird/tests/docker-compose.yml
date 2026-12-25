@@ -1,0 +1,37 @@
+# Live-test fixture for datalic-firebird. firebird-driver needs the native
+# Firebird client library, so the suite runs inside a Linux container that
+# has it (libfbclient2), against the official Firebird 5 server image.
+#   docker compose -f tests/docker-compose.yml up --abort-on-container-exit --exit-code-from tests
+#   docker compose -f tests/docker-compose.yml down -v
+# The volumes below bind-mount this repo; if Docker Desktop cannot share the
+# repo's disk (e.g. an external volume), copy db-core/ and firebird/ to a
+# shared path and point the two volume sources there.
+services:
+  firebird:
+    image: firebirdsql/firebird:5.0.3
+    mem_limit: 512m
+    environment:
+      FIREBIRD_ROOT_PASSWORD: masterkey
+      FIREBIRD_DATABASE: test.fdb
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/lib/firebird/data/test.fdb"]
+      interval: 3s
+      retries: 40
+  tests:
+    image: python:3.12-slim
+    mem_limit: 512m
+    depends_on:
+      firebird: {condition: service_healthy}
+    volumes:
+      - ../../db-core:/src/db-core:ro
+      - ..:/src/firebird:ro
+    environment:
+      DATALIC_INTEGRATION: "1"
+      DATALIC_FIREBIRD_HOST: firebird
+      PYTHONPATH: /src/db-core:/src/firebird
+      PYTHONDONTWRITEBYTECODE: "1"
+    working_dir: /src/firebird
+    command: >
+      sh -c "apt-get update -qq && apt-get install -y -qq libfbclient2 >/dev/null &&
+             pip install -q firebird-driver 'sqlglot>=30,<31' pytest pytest-asyncio &&
+             python -m pytest -q -p no:cacheprovider tests/test_live.py -o asyncio_mode=auto"

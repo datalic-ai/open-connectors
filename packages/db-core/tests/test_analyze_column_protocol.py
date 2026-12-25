@@ -25,8 +25,20 @@ ENTRY_POINT_GROUP = "datalic.connectors"
 
 # Drivers whose analyze_column must be checked on every dev machine / CI job.
 REQUIRED = frozenset({
-    "postgresql", "mysql", "mariadb", "sqlite", "duckdb", "mongodb", "redis", "elasticsearch",
-    "clickhouse", "neo4j",
+    "postgresql", "mysql", "sqlite", "duckdb", "mongodb", "elasticsearch", "opensearch",
+    # Wire-compatible wrapper keys (served by a family driver)
+    "tidb", "singlestore", "planetscale", "starrocks", "doris", "aurora-mysql",
+    "yugabytedb", "greenplum", "alloydb", "aurora-postgres", "dragonfly", "keydb",
+    "memgraph", "synapse", "fabric", "motherduck", "spark",
+    # Own drivers
+    "saphana", "db2", "teradata", "vertica", "exasol", "firebird", "informix",
+    "druid", "pinot", "dremio", "hive", "firebolt", "questdb", "tdengine",
+    "couchbase", "firestore", "arangodb", "neptune", "cosmosdb", "couchdb", "ravendb",
+    "solr", "meilisearch", "typesense", "algolia", "vespa", "lancedb", "turbopuffer",
+    "bigtable", "hbase", "aerospike", "azuretable", "prometheus", "victoriametrics",
+    "kdb",
+    # Files and lakes
+    "files", "objectstore", "s3", "gcs", "azureblob", "iceberg", "delta", "googlesheets",
 })
 
 

@@ -66,8 +66,9 @@ class CypherReadOnlyError(ReadOnlyViolationError, ValueError):
 
 #: Cypher clauses that write and are not already in the shared mutation list.
 #: ``USE`` is not a write but switches the statement to another database,
-#: out of the scope the connection was granted.
-CYPHER_DENIED_CLAUSES: tuple[str, ...] = ("FOREACH", "DROP", "USE")
+#: out of the scope the connection was granted. ``INSERT`` is the GQL
+#: spelling of ``CREATE`` (Neo4j 5.18 and later).
+CYPHER_DENIED_CLAUSES: tuple[str, ...] = ("FOREACH", "DROP", "USE", "INSERT")
 
 #: Procedure prefixes refused on both Neo4j and Memgraph. A prefix ending in
 #: ``.`` covers the whole namespace; otherwise the name must end there.

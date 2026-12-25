@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-azuretable"
+version = "0.1.1"
+description = "Datalic Azure Table — read-only entity reads (point get, partition, OData-filtered query) over Azure Table Storage"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = ["datalic-db-core>=0.1.0", "azure-data-tables>=12.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+
+[project.entry-points."datalic.connectors"]
+azuretable = "datalic_azuretable:AzureTableConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_azuretable*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

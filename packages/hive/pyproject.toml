@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datalic-hive"
+version = "0.1.0"
+description = "Datalic Apache Hive / Spark SQL — read-only HiveServer2 family connector (Hive, Spark Thrift Server, optional Spark Connect)"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [{name = "Datalic", email = "hello@datalic.ai"}]
+dependencies = [
+    "datalic-db-core>=0.1.0",
+    "pyhive[hive_pure_sasl]>=0.7.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.23.0"]
+spark-connect = ["pyspark[connect]>=3.5"]
+
+[project.entry-points."datalic.connectors"]
+hive = "datalic_hive:HiveConnector"
+
+[project.urls]
+Homepage = "https://datalic.ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["datalic_hive*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = ["live: needs a running HiveServer2 / Spark Thrift Server (DATALIC_INTEGRATION=1)"]
