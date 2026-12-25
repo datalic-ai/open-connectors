@@ -6,7 +6,7 @@ Also serves Memgraph (``MemgraphConnector``, key ``memgraph``), which speaks
 the same Bolt protocol; the ``datalic-memgraph`` wrapper registers that key.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from datalic_neo4j.connector import Neo4jConnector
 from datalic_neo4j.memgraph import MemgraphConnector
