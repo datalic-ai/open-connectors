@@ -829,6 +829,10 @@ class MySQLConnector(
     def _avg_expression(self, col: str) -> str:
         return f"AVG({col})"
 
+    def _cast_to_varchar(self, expr: str) -> str:
+        # MySQL's CAST has no VARCHAR target; CHAR without a length keeps the whole text.
+        return f"CAST({expr} AS CHAR)"
+
     def _get_schema(self) -> str:
         return self._database
 
@@ -1020,6 +1024,9 @@ class StarRocksConnector(MySQLWireEngineConnector):
     get_slow_queries = None  # type: ignore[assignment]
     get_running_queries = None  # type: ignore[assignment]
 
+    def _cast_to_varchar(self, expr: str) -> str:
+        return f"CAST({expr} AS VARCHAR)"  # here CHAR without a length is CHAR(1)
+
 
 class DorisConnector(MySQLWireEngineConnector):
     """Apache Doris — MPP analytics engine on the MySQL wire (FE port 9030).
@@ -1037,6 +1044,9 @@ class DorisConnector(MySQLWireEngineConnector):
     ENGINE = DORIS
     get_slow_queries = None  # type: ignore[assignment]
     get_running_queries = None  # type: ignore[assignment]
+
+    def _cast_to_varchar(self, expr: str) -> str:
+        return f"CAST({expr} AS VARCHAR)"  # here CHAR without a length is CHAR(1)
 
 
 class AuroraMySQLConnector(MySQLWireEngineConnector):

@@ -148,3 +148,14 @@ def test_lazy_connect(monkeypatch):
     monkeypatch.setattr(MySQLConnector, "connect", fake_connect)
     _run(c.analyze_column(table="t", column="x"))
     assert connected["n"] == 1
+
+
+def test_common_values_are_cast_with_a_type_mysql_has():
+    """``CAST(x AS VARCHAR)`` is a syntax error in MySQL, so no column had its common values."""
+    from datalic_mysql.connector import DorisConnector, MariaDBConnector, MySQLConnector, StarRocksConnector
+
+    for cls in (MySQLConnector, MariaDBConnector):
+        sql = cls._build_top_values_query(cls.__new__(cls), "`status`", "`shop`.`orders`")
+        assert "CAST(`status` AS CHAR)" in sql
+    for cls in (StarRocksConnector, DorisConnector):
+        assert "AS VARCHAR)" in cls._build_top_values_query(cls.__new__(cls), "`s`", "`d`.`t`")
