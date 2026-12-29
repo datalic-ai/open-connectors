@@ -104,4 +104,4 @@ pytest tests/live                                  # real databases, including q
 
 [Apache 2.0](LICENSE). The licence covers the code, not the Datalic name or logo.
 
-Made by [Datalic](https://datalic.ai), which uses these connectors to answer questions about your data in plain language.
+Made by [Datalic](https://datalic.ai), which uses these connectors to answer questions about your data in plain language. Datalic is a product of Zumy Labs.
